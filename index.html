@@ -177,6 +177,9 @@ const PLAN={
 0:{t:'Rehat aktif',n:[['walk',1,40],['stretch',1,10]]}
 };
 
+const ACTS=[['Jalan santai',3.0],['Jalan laju',4.3],['Treadmill incline',5.0],['Stepper',6.0],['Joging',7.0],['Basikal',6.0],['Berenang',6.0],['Badminton',5.5],['Zumba / aerobik',6.5],['Senaman beban',3.5],['Regangan / yoga',2.5],['Kerja rumah',3.3]];
+const TMET={treadmill:5.0,stepper:6.0,walk:3.0,stretch:2.5};
+const kcalFor=(met,min,w)=>Math.round(met*w*min/60);
 /* ---------- state & storage ---------- */
 const DEF_PROFILE={height:160,age:30,sex:'f',goal:60,act:1.375,proteinOverride:0};
 let S={profile:{...DEF_PROFILE},weights:[],day:null};
@@ -224,6 +227,8 @@ function calc(){
   return {w,bmr,how,tdee,kcal,protein,water,carb:Math.round(kcal*0.4/4),fat:Math.round(kcal*0.3/9)};
 }
 function eaten(){return S.day.food.reduce((a,f)=>({kcal:a.kcal+(+f.kcal||0),p:a.p+(+f.p||0),c:a.c+(+f.c||0),f:a.f+(+f.f||0)}),{kcal:0,p:0,c:0,f:0})}
+function burned(day){return (day||S.day).workouts.reduce((a,x)=>a+(+x.kcal||0),0)}
+function budget(c){return c.kcal+Math.round(burned()*0.5)}
 function repsToday(){return S.day.workouts.reduce((a,x)=>a+(x.reps||0),0)}
 function planToday(){const d=new Date().getDay(),P=PLAN[d];return {d,P,items:(S.day.fast&&P.f)?P.f:P.n}}
 
@@ -245,19 +250,26 @@ function vHome(){
   const pLeft=Math.max(0,c.protein-Math.round(e.p));
   return `<div class="top"><div><h1>${greet}!</h1><div class="mut">${DOW[new Date().getDay()]}, ${new Date().toLocaleDateString('ms-MY',{day:'numeric',month:'long'})} · Pelan hari ini: ${esc(P.t)}${S.day.fast?' · Puasa':''}</div></div></div>
   <div class="card mb"><div class="grid g4">
-   ${ring(e.kcal,c.kcal,'var(--acc)','Kalori',`${Math.round(e.kcal)} / ${c.kcal} kcal`)}
+   ${ring(e.kcal,budget(c),'var(--acc)','Kalori',`${Math.round(e.kcal)} / ${budget(c)} kcal`)}
    ${ring(e.p,c.protein,'var(--pro)','Protein',`${Math.round(e.p)} / ${c.protein} g`)}
    ${ring(S.day.water,c.water,'var(--water)','Air',`${S.day.water} / ${c.water} ml`)}
-   ${ring(Object.keys(S.day.done).length,planToday().items.length,'var(--move)','Senam',`${Object.keys(S.day.done).length} / ${planToday().items.length} siap`)}
-  </div>${pLeft?`<div class="hint">Protein kurang <b>${pLeft} g</b> lagi hari ini. ${esc(proteinIdea(pLeft))}</div>`:'<div class="hint">Protein hari ini dah cukup. Bagus!</div>'}</div>
+   ${ring(Object.keys(S.day.done).length,planToday().items.length,'var(--move)','Senam',`${Object.keys(S.day.done).length} / ${planToday().items.length} siap · ${burned()} kcal`)}
+  </div>${balanceHint(c,e)}${pLeft?`<div class="hint">Protein kurang <b>${pLeft} g</b> lagi hari ini. ${esc(proteinIdea(pLeft))}</div>`:'<div class="hint">Protein hari ini dah cukup. Bagus!</div>'}</div>
   <h2>Nak track apa?</h2>
   <div class="grid">
    <button class="tile t-food" data-go="makan">${ICON.food}Makan<small>Snap gambar, dapat makro</small></button>
    <button class="tile t-water" data-go="air">${ICON.water}Minum<small>Tap setiap gelas</small></button>
    <button class="tile t-move" data-go="senam">${ICON.move}Senam<small>Kamera kira rep</small></button>
    <button class="tile t-wt" data-go="berat">${ICON.wt}Berat & BMR<small>BMR ${c.bmr} kcal hari ini</small></button>
-  </div>
+  </div><button class="tile mt" style="width:100%;min-height:72px;flex-direction:row;align-items:center;background:var(--card);border:1px solid var(--line)" data-go="sejarah">📅 Sejarah<small style="margin-left:auto">Makan & senam hari-hari lepas</small></button>
   <div class="card mt"><label class="sw"><input type="checkbox" id="fast" ${S.day.fast?'checked':''}> Saya puasa hari ini</label><div class="note">Bila tanda puasa: pelan senam jadi versi ringan (selepas berbuka) dan air dikira antara berbuka hingga sahur.</div></div>`;
+}
+function balanceHint(c,e){
+  const b=burned(),bud=budget(c),left=bud-Math.round(e.kcal),w=c.w;
+  const extra=b?`Senam hari ini bakar <b>${b} kcal</b>, jadi bajet makan naik <b>+${Math.round(b*0.5)} kcal</b>. `:'';
+  if(left>=0)return `<div class="hint" style="background:var(--moves)">${extra}Baki kalori: <b>${left} kcal</b>.</div>`;
+  const mins=Math.ceil(-left/(4.3*w/60)*2);
+  return `<div class="hint" style="background:var(--accs)">${extra}Lebih <b>${-left} kcal</b>. ${mins<=60?`Jalan laju <b>${mins} minit</b> untuk imbang.`:`Jalan laju <b>30–60 minit</b> hari ini, dan kurangkan sikit makan esok.`}</div>`;
 }
 function proteinIdea(g){
   const opts=[['100 g dada ayam',31],['1 ekor ikan kembung',20],['2 biji telur',12],['1 keping tauhu',10],['1 gelas susu rendah lemak',8]];
@@ -268,10 +280,10 @@ function proteinIdea(g){
 function vMakan(){
   const c=calc(),e=eaten(),meals=['Sarapan','Tengah hari','Petang','Malam','Snek'];if(S.day.fast){meals[0]='Sahur';meals[3]='Berbuka'}
   const row=(n,v,t,col)=>`<div class="mac"><span>${n}</span><div class="bar"><i style="width:${Math.min(100,t?v/t*100:0)}%;background:${col}"></i></div><b>${Math.round(v)} / ${t}</b></div>`;
-  const pLeft=Math.max(0,c.protein-Math.round(e.p)),kLeft=c.kcal-Math.round(e.kcal);
-  return `${back()}<h1>Makan</h1><p class="mut">Sasaran ${c.kcal} kcal (BMR ${c.bmr} × aktiviti − 500).</p>
-  <div class="card mb">${row('Kalori',e.kcal,c.kcal,'var(--acc)')}${row('Protein g',e.p,c.protein,'var(--pro)')}${row('Karbo g',e.c,c.carb,'#d79a1b')}${row('Lemak g',e.f,c.fat,'#7b8794')}
-   <div class="hint">${pLeft?`Protein kurang <b>${pLeft} g</b>. ${esc(proteinIdea(pLeft))}`:'Protein cukup!'} ${kLeft>=0?`Baki kalori: <b>${kLeft} kcal</b>.`:`Lebih <b>${-kLeft} kcal</b> — tambah jalan 20 min.`}</div></div>
+  const pLeft=Math.max(0,c.protein-Math.round(e.p));
+  return `${back()}<h1>Makan</h1><p class="mut">Bajet ${budget(c)} kcal = sasaran ${c.kcal} (BMR ${c.bmr} × aktiviti − 500)${burned()?` + separuh kalori senam (${burned()} kcal)`:''}.</p>
+  <div class="card mb">${row('Kalori',e.kcal,budget(c),'var(--acc)')}${row('Protein g',e.p,c.protein,'var(--pro)')}${row('Karbo g',e.c,c.carb,'#d79a1b')}${row('Lemak g',e.f,c.fat,'#7b8794')}
+   <div class="hint">${pLeft?`Protein kurang <b>${pLeft} g</b>. ${esc(proteinIdea(pLeft))}`:'Protein cukup!'}</div>${balanceHint(c,e)}</div>
   <div class="card mb"><h2>Tambah makanan</h2>
    <div class="row"><label class="btn pri" for="fimg">📷 Ambil / pilih gambar</label><input id="fimg" type="file" accept="image/*" capture="environment" class="hid"></div>
    <label class="f mt">Waktu makan<select id="meal">${meals.map(m=>`<option>${m}</option>`).join('')}</select></label>
@@ -373,7 +385,9 @@ function vBerat(){
    <label class="f">Berat sasaran (kg)<input id="pg" type="number" step="0.5" value="${p.goal}"></label>
    <label class="f">Tahap aktiviti<select id="pact">${[[1.2,'Duduk banyak'],[1.375,'Ringan (senam 3–4×/minggu)'],[1.55,'Sederhana (5–6×/minggu)']].map(([v,t])=>`<option value="${v}" ${+p.act===v?'selected':''}>${t}</option>`).join('')}</select></label>
    <label class="f">Sasaran protein g (0 = auto)<input id="pp" type="number" value="${p.proteinOverride||0}"></label></div>
-   <button class="mt" id="psave">Simpan profil</button></div>`;
+   <button class="mt" id="psave">Simpan profil</button></div>
+  <div class="card mt"><h2>Kunci PIN</h2><p class="note">${LS.get('pin')?'PIN aktif. App minta PIN setiap kali dibuka.':'Letak PIN 4–6 digit supaya orang lain yang pegang phone you tak nampak data.'} Data disimpan dalam peranti ini sahaja.</p>
+   <div class="row mt"><input id="pinnew" type="password" inputmode="numeric" maxlength="6" placeholder="PIN baru" style="max-width:180px"><button id="pinset">${LS.get('pin')?'Tukar PIN':'Letak PIN'}</button>${LS.get('pin')?'<button id="pinoff">Buang PIN</button>':''}</div><span id="pinmsg" class="mut"></span></div>`;
 }
 function drawChart(){
   const box=$('#wchart');if(!box)return;const s=box.querySelector('svg');
@@ -391,8 +405,10 @@ function drawChart(){
 let cur=null; // current exercise session
 function vSenam(){
   const {d,P,items}=planToday();
+  const c=calc();
   return `${back()}<h1>Senam</h1>
-  <div id="plan"><div class="days mb" role="tablist">${[1,2,3,4,5,6,0].map(i=>`<button data-day="${i}" class="${i===viewDay?'on':''}">${DOW[i].slice(0,3)}</button>`).join('')}</div>
+  <div id="plan"><div class="card mb"><h2>Tambah senaman lain</h2><div class="f2"><label class="f">Aktiviti<select id="actsel">${ACTS.map((a,i)=>`<option value="${i}">${a[0]}</option>`).join('')}</select></label><label class="f">Minit<input id="actmin" type="number" inputmode="numeric" value="30"></label></div><button class="mt pri" id="actadd">Tambah</button>
+   <p class="note">Hari ini: <b>${burned()} kcal</b> dibakar${S.day.workouts.length?' — '+S.day.workouts.map(x=>esc(x.name||EX[x.ex]?.n||x.ex)).join(', '):''}. Separuh daripadanya ditambah ke bajet makan (anggaran pembakaran selalunya terlebih).</p></div><div class="days mb" role="tablist">${[1,2,3,4,5,6,0].map(i=>`<button data-day="${i}" class="${i===viewDay?'on':''}">${DOW[i].slice(0,3)}</button>`).join('')}</div>
   ${planCard(viewDay)}</div>
   <div id="counter" class="${cur?'':'hid'} mt"></div>`;
 }
@@ -401,7 +417,7 @@ function planCard(i){
   const P=PLAN[i],isToday=i===new Date().getDay(),fast=isToday&&S.day.fast&&P.f,items=fast?P.f:P.n;
   return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${DOW[i]}: ${esc(P.t)}</h2>${fast?'<span class="tag fast">Versi puasa</span>':isToday?'<span class="tag">Hari ini</span>':''}</div>
   ${P.note?`<p class="note">${esc(P.note)}</p>`:''}
-  ${items.map(([id,sets,n],k)=>{const E=EX[id],done=isToday&&S.day.done[id+k];return `<div class="ex ${done?'done':''}"><div class="info"><div class="thumb">${figSVG(id,'anim')}</div><div><div class="nm">${done?'✓ ':''}${esc(E.n)}</div><div class="sub">${E.time?`${n} minit`:`${sets} set × ${n} rep`} · ${esc(E.eq)}</div></div></div>${E.time?(isToday?`<button class="x" data-tdone="${id+k}">${done?'Siap':'Tanda siap'}</button>`:''):`<button class="x pri" data-start="${id}|${sets}|${n}|${k}|${i}">Mula</button>`}</div>`}).join('')}
+  ${items.map(([id,sets,n],k)=>{const E=EX[id],done=isToday&&S.day.done[id+k];return `<div class="ex ${done?'done':''}"><div class="info"><div class="thumb">${figSVG(id,'anim')}</div><div><div class="nm">${done?'✓ ':''}${esc(E.n)}</div><div class="sub">${E.time?`${n} minit`:`${sets} set × ${n} rep`} · ${esc(E.eq)}</div></div></div>${E.time?(isToday?`<button class="x" data-tdone="${id+k}|${n}">${done?'✓ Siap':'Tanda siap'}</button>`:''):`<button class="x pri" data-start="${id}|${sets}|${n}|${k}|${i}">Mula</button>`}</div>`}).join('')}
   <p class="note">Rehat 60–90 saat antara set. Bila 12 rep terasa terlalu senang, naik ke dumbbell 2–3 kg.</p></div>`;
 }
 function counterHTML(){
@@ -482,14 +498,30 @@ function openCounter(id,sets,n,k){
 }
 function finishCounter(save_){
   if(cur&&cur.timer)clearInterval(cur.timer);stopSource();
-  if(save_&&cur&&cur.total>0){S.day.workouts.push({ex:cur.id,reps:cur.total,t:Date.now()});if(viewDay===new Date().getDay())S.day.done[cur.id+cur.k]=true;save('day')}
+  if(save_&&cur&&cur.total>0){const mins=cur.total*5/60+(cur.set-1);S.day.workouts.push({ex:cur.id,name:EX[cur.id].n,reps:cur.total,min:Math.round(mins),kcal:kcalFor(3.5,mins,calc().w),t:Date.now()});if(viewDay===new Date().getDay())S.day.done[cur.id+cur.k]=true;save('day')}
   cur=null;render();
 }
 
+let HIST={};
+function allDays(){const m={...HIST};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('sh_day-')){const v=LS.get(k.slice(3));if(v&&v.date)m[v.date]=m[v.date]||v}}}catch(e){}m[S.day.date]=S.day;return Object.values(m).sort((a,b)=>a.date<b.date?1:-1)}
+let histLoaded=false;
+async function loadHist(){if(histLoaded||!col)return;histLoaded=true;try{const q=await col.get();q.docs.forEach(d=>{if(d.id.startsWith('day-')){const v=d.data();if(v&&v.date)HIST[v.date]=JSON.parse(JSON.stringify(v))}});if(route()==='sejarah')render()}catch(e){}}
+function vSejarah(){
+  loadHist();const c=calc(),days=allDays();
+  const fmt=d=>{const x=new Date(d+'T00:00');return DOW[x.getDay()]+', '+x.toLocaleDateString('ms-MY',{day:'numeric',month:'short'})};
+  return `${back()}<h1>Sejarah</h1><p class="mut">${days.length} hari direkod. Tekan satu hari untuk lihat butiran.</p>
+  ${days.map(d=>{const e=d.food.reduce((a,f)=>({k:a.k+(+f.kcal||0),p:a.p+(+f.p||0)}),{k:0,p:0}),b=burned(d),bud=c.kcal+Math.round(b*0.5),over=e.k>bud;
+   return `<details class="card mb"><summary style="display:block"><div class="row" style="justify-content:space-between"><b>${fmt(d.date)}${d.fast?' · Puasa':''}</b><span class="mut">${Math.round(e.k)} / ${bud} kcal</span></div>
+    <div class="bar mt"><i style="width:${Math.min(100,e.k/bud*100)}%;background:${over?'var(--acc)':'var(--move)'}"></i></div>
+    <div class="mut mt" style="font-size:13px">Protein ${Math.round(e.p)} g · Air ${d.water} ml · Senam ${b} kcal</div></summary>
+    <h3 class="mt">Makan</h3>${d.food.length?`<ul class="list">${d.food.map(f=>`<li><span>${esc(f.meal)}: ${esc(f.name)}</span><b>${Math.round(f.kcal)} kcal</b></li>`).join('')}</ul>`:'<p class="mut">Tiada rekod.</p>'}
+    <h3 class="mt">Senam</h3>${d.workouts.length?`<ul class="list">${d.workouts.map(x=>`<li><span>${esc(x.name||EX[x.ex]?.n||x.ex)}${x.reps?' · '+x.reps+' rep':''}${x.min?' · '+x.min+' min':''}</span><b>${+x.kcal||0} kcal</b></li>`).join('')}</ul>`:'<p class="mut">Tiada rekod.</p>'}</details>`}).join('')}`;
+}
 /* ---------- router & events ---------- */
-const VIEWS={'':vHome,makan:vMakan,air:vAir,senam:vSenam,berat:vBerat};
+const VIEWS={'':vHome,makan:vMakan,air:vAir,senam:vSenam,berat:vBerat,sejarah:vSejarah};
 function route(){return (location.hash||'').slice(1)}
 function render(){
+  if(LS.get('pin')&&!unlocked()){showLock();return}
   if(S.day.date!==today())S.day=LS.get('day-'+today())||blankDay(today());
   if(cur&&route()==='senam')return; // keep counter alive
   const v=VIEWS[route()]||vHome;$('#app').innerHTML=v();
@@ -504,11 +536,17 @@ document.addEventListener('click',e=>{
   if(d.fadd){const f=FOODS[+d.fadd];addFood({name:f[0],kcal:f[1],p:f[2],c:f[3],f:f[4]});return}
   if(d.pdel){pending.items.splice(+d.pdel,1);if(!pending.items.length)pending=null;renderPending();return}
   if(d.day){viewDay=+d.day;if(cur)finishCounter(false);else render();return}
-  if(d.tdone){if(S.day.done[d.tdone])delete S.day.done[d.tdone];else S.day.done[d.tdone]=true;save('day');render();return}
+  if(d.tdone){const key=d.tdone,[id,min]=key.split('|');
+    if(S.day.done[id]){delete S.day.done[id];S.day.workouts=S.day.workouts.filter(x=>x.key!==id)}
+    else{S.day.done[id]=true;const ex=id.replace(/\d+$/,'');S.day.workouts.push({ex,key:id,name:EX[ex].n,min:+min,kcal:kcalFor(TMET[ex]||3,+min,calc().w),t:Date.now()})}
+    save('day');render();return}
   if(d.start){const [id,s,n,k]=d.start.split('|');openCounter(id,s,n,k);return}
   switch(t.id){
     case 'fgo':{const v=$('#ftxt').value.trim();if(v)analyzeFood(null,v);break}
     case 'fsave':{const meal=$('#meal').value;document.querySelectorAll('[data-pn]').forEach(i=>{pending.items[+i.dataset.pn].name=i.value});pending.items.forEach(it=>S.day.food.push({...it,meal}));pending=null;save('day');render();break}
+    case 'actadd':{const a=ACTS[+$('#actsel').value],m=+$('#actmin').value;if(!(m>0)){$('#actmin').focus();break}S.day.workouts.push({ex:'act',name:a[0],min:m,kcal:kcalFor(a[1],m,calc().w),t:Date.now()});save('day');render();break}
+    case 'pinset':{const v=$('#pinnew').value.trim();if(!/^\d{4,6}$/.test(v)){$('#pinmsg').textContent='PIN mesti 4–6 nombor.';break}hashPin(v).then(h=>{LS.set('pin',h);try{sessionStorage.setItem('sh_ok','1')}catch(e){}render()});break}
+    case 'pinoff':LS.set('pin',null);try{localStorage.removeItem('sh_pin')}catch(e){}render();break;
     case 'madd':{const n=$('#mn').value.trim(),k=parseFloat($('#mk').value);if(!n||!(k>=0)){$('#mn').focus();break}addFood({name:n,kcal:k,p:+$('#mp').value||0,c:+$('#mc').value||0,f:+$('#mf').value||0});break}
     case 'aisave':AIK.set({key:$('#aikey').value.trim(),model:$('#aimodel').value.trim()||'gemini-flash-latest'});$('#aimsg').textContent='Disimpan.';break;
     case 'fcancel':pending=null;renderPending();break;
@@ -538,7 +576,14 @@ document.addEventListener('change',async e=>{
     catch(err){m.textContent=err&&err.code==='noai'?'Bacaan gambar perlukan Gemini key (Makan → Tetapan AI). Isi manual dulu.':'Tak dapat baca gambar. Isi manual.'}
   }
 });
-loadLocal();render();initCloud();
+async function hashPin(p){try{const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('sh-'+p));return [...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('')}catch(e){return 'x'+p}}
+function unlocked(){try{return sessionStorage.getItem('sh_ok')==='1'}catch(e){return false}}
+function showLock(){
+  $('#app').innerHTML=`<div style="max-width:320px;margin:12vh auto;text-align:center"><h1>Sihat Harian</h1><p class="mut">Masukkan PIN</p><input id="pinin" type="password" inputmode="numeric" maxlength="6" style="text-align:center;font-size:28px;letter-spacing:8px"><button class="pri mt" id="pingo" style="width:100%">Buka</button><p id="pinerr" class="mut"></p></div>`;
+  const go=async()=>{if(await hashPin($('#pinin').value)===LS.get('pin')){try{sessionStorage.setItem('sh_ok','1')}catch(e){}render()}else{$('#pinerr').textContent='PIN salah.';$('#pinin').value=''}};
+  $('#pingo').onclick=go;$('#pinin').onkeydown=e=>{if(e.key==='Enter')go()};$('#pinin').focus();
+}
+loadLocal();if(LS.get('pin')&&!unlocked())showLock();else render();initCloud();
 }
 </script>
 </body>

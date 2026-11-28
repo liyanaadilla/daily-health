@@ -85,6 +85,8 @@ label.f{display:block;font-size:14px;color:var(--mut)}label.f input,label.f sele
 .steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
 .steps div{background:var(--bg);border-radius:14px;padding:8px 8px 10px;text-align:center;font-size:14px;font-weight:700}
 .steps svg{max-height:170px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+h3{font-size:16px;margin:0}
 @media(max-width:600px){.f2{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -272,9 +274,20 @@ function vMakan(){
    <div class="hint">${pLeft?`Protein kurang <b>${pLeft} g</b>. ${esc(proteinIdea(pLeft))}`:'Protein cukup!'} ${kLeft>=0?`Baki kalori: <b>${kLeft} kcal</b>.`:`Lebih <b>${-kLeft} kcal</b> — tambah jalan 20 min.`}</div></div>
   <div class="card mb"><h2>Tambah makanan</h2>
    <div class="row"><label class="btn pri" for="fimg">📷 Ambil / pilih gambar</label><input id="fimg" type="file" accept="image/*" capture="environment" class="hid"></div>
-   <div class="row mt"><input id="ftxt" placeholder="atau taip: nasi lemak ayam goreng, teh o kosong"><button id="fgo">Kira</button></div>
-   <div id="fres" class="mt"></div>
    <label class="f mt">Waktu makan<select id="meal">${meals.map(m=>`<option>${m}</option>`).join('')}</select></label>
+   <div id="fres" class="mt"></div>
+   <h3 class="mt" style="margin-bottom:6px">Cari dalam senarai</h3>
+   <input id="fsearch" placeholder="cth: roti canai, ayam, teh" autocomplete="off"><ul class="list" id="flist"></ul>
+   <details class="mt"><summary>Masuk manual / tanya AI</summary>
+    <div class="row mt"><input id="ftxt" placeholder="taip makanan untuk AI kira, cth: nasi lemak ayam"><button id="fgo">Kira AI</button></div>
+    <div class="f2 mt"><label class="f">Nama<input id="mn"></label><label class="f">Kalori<input id="mk" type="number" inputmode="decimal"></label>
+    <label class="f">Protein g<input id="mp" type="number" inputmode="decimal"></label><label class="f">Karbo g<input id="mc" type="number" inputmode="decimal"></label>
+    <label class="f">Lemak g<input id="mf" type="number" inputmode="decimal"></label></div><button class="mt" id="madd">Tambah manual</button></details>
+   <details class="mt"><summary>Tetapan AI (untuk gambar)</summary>
+    <p class="note">Dalam app Claude, gambar dikira oleh Claude. Di luar Claude, guna Gemini API key percuma dari aistudio.google.com → Get API key. Key disimpan dalam peranti ini sahaja.</p>
+    <label class="f">Gemini API key<input id="aikey" type="password" value="${esc(AIK.get().key)}" autocomplete="off"></label>
+    <label class="f mt">Model<input id="aimodel" value="${esc(AIK.get().model||'gemini-flash-latest')}"></label>
+    <button class="mt" id="aisave">Simpan tetapan</button> <span id="aimsg" class="mut"></span></details>
   </div>
   <div class="card"><h2>Hari ini</h2>${S.day.food.length?`<ul class="list">${S.day.food.map((f,i)=>`<li><div><b>${esc(f.name)}</b><div class="mut">${esc(f.meal)} · ${Math.round(f.kcal)} kcal · P ${Math.round(f.p)} · K ${Math.round(f.c)} · L ${Math.round(f.f)}</div></div><button class="x" data-delf="${i}">Buang</button></li>`).join('')}</ul>`:'<p class="mut">Belum ada makanan direkod.</p>'}</div>`;
 }
@@ -287,19 +300,49 @@ function renderPending(){
   el.innerHTML=`<ul class="list">${pending.items.map((it,i)=>`<li><div><input data-pn="${i}" value="${esc(it.name)}" aria-label="Nama"><div class="mut">${Math.round(it.kcal)} kcal · P ${Math.round(it.p)} g · K ${Math.round(it.c)} g · L ${Math.round(it.f)} g</div></div><button class="x" data-pdel="${i}">×</button></li>`).join('')}</ul>${pending.note?`<p class="note">${esc(pending.note)}</p>`:''}<div class="row mt"><button class="pri" id="fsave">Simpan semua</button><button id="fcancel">Batal</button></div><p class="note">Anggaran AI — betulkan jika saiz hidangan lain.</p>`;
 }
 async function analyzeFood(blob,text){
-  const s=await getSample();if(!s){pending={err:'Kira makro dari gambar hanya ada dalam app Claude. Di sini, taip makanan secara manual dalam app Claude.'};renderPending();return}
   pending={loading:true};renderPending();
   const prompt=`You are a nutrition estimator for Malaysian food. ${blob?'Look at the photo.':''} ${text?'Food described: '+text:''}
 Identify each food/drink item and estimate a typical Malaysian portion. Use Malaysian Food Composition Database values where you know them.
 Reply ONLY JSON: {"items":[{"name":"name in Malay","portion":"e.g. 1 pinggan","kcal":number,"p":protein_g,"c":carb_g,"f":fat_g}],"note":"one short tip in Malay"}`;
   try{
-    const opts={modelTier:'default'};if(blob)opts.images=[blob];
-    let v;if(s.json)v=await s.json(prompt,opts);else{const r=await s(prompt,opts);v=JSON.parse(r.text.replace(/^[^{]*/,'').replace(/[^}]*$/,''))}
+    const v=await askAI(prompt,blob);
     const items=(v.items||[]).map(it=>({name:String(it.name||'Makanan')+(it.portion?' ('+it.portion+')':''),kcal:+it.kcal||0,p:+it.p||0,c:+it.c||0,f:+it.f||0}));
-    pending=items.length?{items,note:String(v.note||'')}:{err:'Tak dapat kenal pasti makanan. Cuba taip nama makanan.'};
-  }catch(e){pending={err:e&&e.code==='rate_limited'?'Terlalu banyak permintaan. Cuba lagi sekejap.':'Tak berjaya kira. Cuba lagi atau taip nama makanan.'}}
+    pending=items.length?{items,note:String(v.note||'')}:{err:'Tak dapat kenal pasti makanan. Cuba cari dalam senarai.'};
+  }catch(e){pending={err:aiErr(e)}}
   renderPending();
 }
+const FOODS=[
+['Nasi putih (1 cawan)',195,4,43,0.4],['Nasi lemak biasa',390,10,50,17],['Nasi lemak ayam goreng',650,30,60,32],['Nasi goreng kampung',640,18,80,26],
+['Nasi ayam',600,30,70,20],['Nasi campur (ayam + sayur)',600,28,75,20],['Bubur nasi ayam',300,15,45,6],['Mee goreng mamak',660,18,85,27],
+['Kuey teow sup',350,15,55,7],['Char kuey teow',740,23,76,38],['Laksa',440,18,55,16],['Mi kari',560,20,60,27],
+['Roti canai kosong',300,6,38,14],['Roti telur',410,12,40,23],['Thosai',170,4,30,4],['Capati',190,6,30,5],
+['Roti gandum 2 keping',160,8,28,2],['Oat 40 g (tanpa gula)',150,5,27,3],['Dada ayam bakar/rebus 100 g',165,31,0,4],['Ayam goreng 1 ketul',290,24,8,18],
+['Ayam masak merah 1 ketul',300,22,10,19],['Rendang daging 1 senduk',280,20,6,20],['Ikan kembung bakar 1 ekor',160,21,0,8],['Ikan kembung goreng 1 ekor',220,20,2,15],
+['Telur rebus 1 biji',70,6,0.5,5],['Telur goreng 1 biji',95,6,0.5,7],['Tauhu 1 keping (100 g)',80,8,2,5],['Sayur campur goreng 1 senduk',90,2,8,6],
+['Sup sayur 1 mangkuk',70,3,10,2],['Salad + ayam bakar',350,35,15,15],['Kentang rebus 1 biji',130,3,30,0],['Kuih goreng (karipap)',130,2,14,7],
+['Kuih manis (seri muka/lapis)',150,2,26,5],['Pisang 1 biji',105,1,27,0.4],['Epal 1 biji',95,0.5,25,0.3],['Kurma 3 biji',70,0.6,18,0],
+['Teh tarik',115,2.5,18,3.5],['Teh o / kopi o kosong',2,0,0,0],['Kopi o manis',60,0,15,0],['Milo ais',180,5,30,4],
+['Air sirap',120,0,30,0],['Susu rendah lemak 250 ml',115,8,12,4],['Susu soya 250 ml',120,7,15,4],['Yogurt plain 1 cawan',150,8,11,8]];
+const AIK={get(){return LS.get('aikey')||{key:'',model:'gemini-flash-latest'}},set(v){LS.set('aikey',v)}};
+const b64=blob=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]);f.readAsDataURL(blob)});
+async function askAI(prompt,blob){
+  const s=await getSample();
+  if(s){const opts={modelTier:'default'};if(blob)opts.images=[blob];
+    if(s.json)return await s.json(prompt,opts);const r=await s(prompt,opts);return JSON.parse(r.text.replace(/^[^{]*/,'').replace(/[^}]*$/,''))}
+  const k=AIK.get();if(!k.key)throw {code:'noai'};
+  const parts=[{text:prompt}];if(blob)parts.push({inline_data:{mime_type:'image/jpeg',data:await b64(blob)}});
+  const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(k.model||'gemini-flash-latest')}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k.key},body:JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:'application/json'}})});
+  if(!res.ok)throw {code:'http',status:res.status};
+  const j=await res.json(),t=j.candidates&&j.candidates[0].content.parts.map(x=>x.text||'').join('');
+  return JSON.parse(t.replace(/^[^{]*/,'').replace(/[^}]*$/,''));
+}
+function aiErr(e){return e&&e.code==='noai'?'Untuk kira dari gambar di luar app Claude, masukkan Gemini API key (percuma) dalam "Tetapan AI" di bawah. Atau cari makanan dalam senarai.':e&&e.code==='http'?(e.status===400||e.status===403?'API key tak sah. Semak semula dalam Tetapan AI.':e.status===404?'Nama model tak dijumpai. Tukar nama model dalam Tetapan AI.':e.status===429?'Had percuma Gemini dah habis untuk sekarang. Cuba lagi nanti.':'Ralat AI ('+e.status+'). Cuba lagi.'):e&&e.code==='rate_limited'?'Terlalu banyak permintaan. Cuba lagi sekejap.':'Tak berjaya kira. Cuba lagi atau pilih dari senarai.'}
+function renderFoods(){
+  const el=$('#flist');if(!el)return;const q=($('#fsearch').value||'').toLowerCase().trim();
+  const r=FOODS.map((f,i)=>[f,i]).filter(([f])=>!q||f[0].toLowerCase().includes(q)).slice(0,q?20:8);
+  el.innerHTML=r.length?r.map(([f,i])=>`<li><div><b>${esc(f[0])}</b><div class="mut">${f[1]} kcal · P ${f[2]} · K ${f[3]} · L ${f[4]}</div></div><button class="x pri" data-fadd="${i}">+ Tambah</button></li>`).join(''):'<li class="mut">Tak jumpa — guna "Masuk manual".</li>';
+}
+function addFood(o){S.day.food.push({...o,meal:$('#meal').value});save('day');const y=scrollY;render();scrollTo(0,y)}
 function shrink(file){return new Promise((res)=>{const img=new Image();img.onload=()=>{const k=Math.min(1,1024/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=img.width*k;cv.height=img.height*k;cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);cv.toBlob(b=>res(b||file),'image/jpeg',.85);URL.revokeObjectURL(img.src)};img.onerror=()=>res(file);img.src=URL.createObjectURL(file)})}
 
 function vAir(){
@@ -450,7 +493,7 @@ function render(){
   if(S.day.date!==today())S.day=LS.get('day-'+today())||blankDay(today());
   if(cur&&route()==='senam')return; // keep counter alive
   const v=VIEWS[route()]||vHome;$('#app').innerHTML=v();
-  if(route()==='makan')renderPending();if(route()==='berat')drawChart();
+  if(route()==='makan'){renderPending();renderFoods()}if(route()==='berat')drawChart();
 }
 window.addEventListener('hashchange',()=>{if(cur&&route()!=='senam'){if(cur.timer)clearInterval(cur.timer);stopSource();cur=null}render();scrollTo(0,0)});
 document.addEventListener('click',e=>{
@@ -458,6 +501,7 @@ document.addEventListener('click',e=>{
   if('go' in d){location.hash=d.go;if(!d.go)render();return}
   if(d.w){S.day.water=Math.max(0,S.day.water+ +d.w);save('day');render();return}
   if(d.delf){S.day.food.splice(+d.delf,1);save('day');render();return}
+  if(d.fadd){const f=FOODS[+d.fadd];addFood({name:f[0],kcal:f[1],p:f[2],c:f[3],f:f[4]});return}
   if(d.pdel){pending.items.splice(+d.pdel,1);if(!pending.items.length)pending=null;renderPending();return}
   if(d.day){viewDay=+d.day;if(cur)finishCounter(false);else render();return}
   if(d.tdone){if(S.day.done[d.tdone])delete S.day.done[d.tdone];else S.day.done[d.tdone]=true;save('day');render();return}
@@ -465,6 +509,8 @@ document.addEventListener('click',e=>{
   switch(t.id){
     case 'fgo':{const v=$('#ftxt').value.trim();if(v)analyzeFood(null,v);break}
     case 'fsave':{const meal=$('#meal').value;document.querySelectorAll('[data-pn]').forEach(i=>{pending.items[+i.dataset.pn].name=i.value});pending.items.forEach(it=>S.day.food.push({...it,meal}));pending=null;save('day');render();break}
+    case 'madd':{const n=$('#mn').value.trim(),k=parseFloat($('#mk').value);if(!n||!(k>=0)){$('#mn').focus();break}addFood({name:n,kcal:k,p:+$('#mp').value||0,c:+$('#mc').value||0,f:+$('#mf').value||0});break}
+    case 'aisave':AIK.set({key:$('#aikey').value.trim(),model:$('#aimodel').value.trim()||'gemini-flash-latest'});$('#aimsg').textContent='Disimpan.';break;
     case 'fcancel':pending=null;renderPending();break;
     case 'wsave':{const w=parseFloat($('#iw').value);if(!(w>30&&w<250)){$('#iw').focus();break}
       const e={d:today(),w};const bf=parseFloat($('#ibf').value),smm=parseFloat($('#ismm').value),bm=parseFloat($('#ibmr').value);
@@ -478,19 +524,18 @@ document.addEventListener('click',e=>{
     case 'cclose':finishCounter(false);break;
   }
 });
+document.addEventListener('input',e=>{if(e.target.id==='fsearch')renderFoods()});
 document.addEventListener('change',async e=>{
   const t=e.target;
   if(t.id==='fast'){S.day.fast=t.checked;save('day');render()}
   if(t.id==='fimg'&&t.files[0]){analyzeFood(await shrink(t.files[0]),$('#ftxt').value.trim())}
   if(t.id==='vfile'&&t.files[0]){startSource('file',t.files[0])}
   if(t.id==='ibimg'&&t.files[0]){
-    const m=$('#ibmsg'),s=await getSample();if(!s){m.textContent='Bacaan AI tak tersedia di sini — isi manual.';return}
-    m.textContent='Claude sedang baca InBody…';
-    try{const opts={images:[await shrink(t.files[0])],modelTier:'default'};const p='Read this InBody / body composition result. Reply ONLY JSON: {"weight":kg,"bodyFat":percent,"smm":skeletal_muscle_kg,"bmr":kcal}. Use null for missing values.';
-      let v;if(s.json)v=await s.json(p,opts);else{const r=await s(p,opts);v=JSON.parse(r.text.replace(/^[^{]*/,'').replace(/[^}]*$/,''))}
+    const m=$('#ibmsg');m.textContent='Sedang baca InBody…';
+    try{const v=await askAI('Read this InBody / body composition result. Reply ONLY JSON: {"weight":kg,"bodyFat":percent,"smm":skeletal_muscle_kg,"bmr":kcal}. Use null for missing values.',await shrink(t.files[0]));
       if(v.weight)$('#iw').value=+v.weight;if(v.bodyFat)$('#ibf').value=+v.bodyFat;if(v.smm)$('#ismm').value=+v.smm;if(v.bmr)$('#ibmr').value=+v.bmr;
       m.textContent='Siap dibaca — semak nombor, kemudian Simpan.'}
-    catch(err){m.textContent='Tak dapat baca gambar. Isi manual.'}
+    catch(err){m.textContent=err&&err.code==='noai'?'Bacaan gambar perlukan Gemini key (Makan → Tetapan AI). Isi manual dulu.':'Tak dapat baca gambar. Isi manual.'}
   }
 });
 loadLocal();render();initCloud();

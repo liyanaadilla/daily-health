@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sihat Harian</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, encouraging coach, clear numbers, no fuss
+   IDEA: a kitchen-fridge habit card: today's four tallies, tapped all day
+   PICTURE: four live rings on top; the camera counter is itself the picture on Senam
+   COLOUR and TYPE: warm paper, tomato accent, water blue, plum protein; Plus Jakarta Sans
+   LAYOUT: one column on phones, cards in a 2-col grid above 700px */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf6f0,#17130f);--card:light-dark(#ffffff,#221d18);--ink:light-dark(#1f1a16,#f3ece4);--mut:light-dark(#6f655c,#b3a89c);
+--line:light-dark(#ece3d8,#352e27);--acc:#e8553e;--accs:light-dark(#fde3dc,#3a201a);--water:#2b7de9;--waters:light-dark(#dceafc,#16263b);
+--pro:#8a4bb0;--pros:light-dark(#efe3f6,#2c1f36);--move:#1e9e72;--moves:light-dark(#dcf3ea,#13291f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:980px;margin:0 auto;padding:18px max(4vw,14px) 60px}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.08;margin:0 0 4px;font-weight:800;text-wrap:balance}
+h2{font-size:20px;margin:0 0 10px;font-weight:800}
+.mut{color:var(--mut);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:700px){.grid.g4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+button,.btn{font:600 16px/1 inherit;font-family:inherit;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:focus-visible,input:focus-visible,select:focus-visible,label.btn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select{font:16px inherit;font-family:inherit;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+label.f{display:block;font-size:14px;color:var(--mut)}label.f input,label.f select{margin-top:4px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+.back{min-height:40px;padding:0 12px;margin-bottom:10px}
+.ring{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
+.ring svg{width:86px;height:86px}.ring b{font-size:15px}.ring span{font-size:13px;color:var(--mut)}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:18px;border-radius:20px;border:0;text-align:left;min-height:120px;font-size:20px;font-weight:800}
+.tile small{font-size:14px;font-weight:600;opacity:.8}
+.t-food{background:var(--accs)}.t-water{background:var(--waters)}.t-move{background:var(--moves)}.t-wt{background:var(--pros)}
+.tile svg{width:34px;height:34px}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;border-radius:9px}
+.mac{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.mac b{white-space:nowrap}
+.hint{background:var(--pros);border-radius:14px;padding:12px 14px;margin-top:12px;font-size:15px}
+.list{list-style:none;margin:0;padding:0}.list li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+.list li:last-child{border-bottom:0}.x{min-height:36px;padding:0 10px;font-size:14px}
+.stage{position:relative;background:#111;border-radius:18px;overflow:hidden;aspect-ratio:4/3}
+.stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.stage .ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#ddd;text-align:center;padding:20px;gap:8px}
+.big{font-size:clamp(56px,12vw,92px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.cnt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.cnt .card{text-align:center;padding:12px}.cnt .card div{font-size:13px;color:var(--mut)}.cnt .card b{font-size:26px}
+.fb{margin-top:10px;padding:12px 14px;border-radius:14px;background:var(--moves);font-weight:600}
+.fb.warn{background:var(--accs)}
+.cues{margin:8px 0 0;padding-left:20px;font-size:15px}.cues li{margin:2px 0}
+.days{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.days button{flex:none;min-width:58px;padding:0 10px;font-size:14px}
+.days button.on{background:var(--move);border-color:var(--move);color:#fff}
+.ex{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:14px;margin-top:8px;background:var(--card)}
+.ex.done{opacity:.6}.ex .nm{font-weight:700}.ex .sub{font-size:13px;color:var(--mut)}
+.tag{font-size:12px;padding:3px 8px;border-radius:20px;background:var(--moves);color:var(--move);font-weight:700;white-space:nowrap}
+.tag.fast{background:var(--pros);color:var(--pro)}
+.glass{width:120px;height:170px;border:4px solid var(--water);border-top:0;border-radius:0 0 26px 26px;position:relative;overflow:hidden;margin:0 auto}
+.glass i{position:absolute;left:0;right:0;bottom:0;background:var(--water);opacity:.8;transition:height .4s}
+@media(prefers-reduced-motion:reduce){.glass i{transition:none}}
+.fig{position:relative;height:200px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.sw{display:flex;align-items:center;gap:10px;font-weight:600}
+.sw input{width:22px;height:22px;min-height:0}
+.hid{display:none!important}
+.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mb{margin-bottom:12px}.mt{margin-top:12px}
+.note{font-size:13px;color:var(--mut);margin-top:8px}
+.fig2{width:100%;height:auto;display:block}
+.fig2 .sk line{stroke:currentColor;stroke-width:6;stroke-linecap:round}
+.fig2 .hd{fill:currentColor}.fig2 .bk{opacity:.4}
+.fig2 .pr{fill:var(--acc)}.fig2 .band{stroke:var(--acc)!important;stroke-width:2.5!important}
+.fig2 .fl{stroke:var(--line);stroke-width:2}.fig2 .wl{fill:var(--line)}.fig2 .mt2{fill:var(--moves)}
+.fig2 .fa{animation:fa 2.4s ease-in-out infinite}.fig2 .fb2{animation:fa 2.4s ease-in-out infinite reverse}
+@keyframes fa{0%,40%{opacity:1}50%,90%{opacity:0}100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.fig2 .fa{animation:none}.fig2 .fb2{display:none}}
+.thumb{width:64px;flex:none;color:var(--ink)}
+.ex .info{display:flex;gap:12px;align-items:center}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.steps div{background:var(--bg);border-radius:14px;padding:8px 8px 10px;text-align:center;font-size:14px;font-weight:700}
+.steps svg{max-height:170px}
+@media(max-width:600px){.f2{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/pose.js" crossorigin="anonymous"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>new Date().toLocaleDateString('en-CA');
+const DOW=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
+
+/* ---------- exercises ---------- */
+const EX={
+squat:{n:'Goblet squat',eq:'Kettlebell 4 kg',j:'knee',m:'low',w:100,r:160,cam:'Kamera di sisi badan, 2–3 m, nampak kepala sampai kaki',cues:['Kaki selebar bahu, hujung kaki serong sikit','Pegang kettlebell rapat di dada','Tolak punggung ke belakang, turun sampai peha selari lantai','Lutut ikut arah jari kaki, dada tegak']},
+deadlift:{n:'Kettlebell deadlift',eq:'Kettlebell 4 kg',j:'hip',m:'low',w:115,r:160,cam:'Kamera di sisi, 2–3 m',cues:['Belakang lurus, jangan bongkok','Lutut bengkok sikit, tolak punggung ke belakang','Bangun dengan kepit punggung di atas']},
+bridge:{n:'Glute bridge',eq:'Tikar',j:'hip',m:'high',w:160,r:135,cam:'Kamera rendah di sisi, nampak bahu–lutut',cues:['Baring, lutut bengkok, tapak kaki rapat lantai','Angkat pinggul sampai bahu–pinggul–lutut lurus','Tahan 1 saat, turun perlahan']},
+pushup:{n:'Wall push-up',eq:'Dinding',j:'elbow',m:'low',w:105,r:150,cam:'Kamera di sisi, 2 m',cues:['Tangan di dinding paras bahu','Badan lurus dari kepala ke tumit','Siku 45° dari badan, dada dekat dinding']},
+row:{n:'Band row',eq:'Resistance band',j:'elbow',m:'low',w:100,r:155,cam:'Kamera di sisi, 2 m',cues:['Tarik band ke arah perut','Kepit bilah bahu di akhir tarikan','Lepas perlahan sampai tangan lurus']},
+press:{n:'Shoulder press',eq:'Dumbbell 1.5 kg',j:'elbow',m:'high',w:155,r:95,cam:'Kamera di depan, nampak pinggang ke atas',cues:['Mula dengan dumbbell paras telinga','Tolak lurus ke atas, jangan lentik pinggang','Turun perlahan ke paras telinga']},
+curl:{n:'Bicep curl',eq:'Dumbbell 1.5 kg',j:'elbow',m:'low',w:60,r:150,cam:'Kamera di sisi, nampak bahu–tangan',cues:['Siku rapat di sisi badan','Angkat sampai dumbbell dekat bahu','Turun perlahan sampai tangan lurus']},
+kick:{n:'Triceps kickback',eq:'Dumbbell 1.5 kg',j:'elbow',m:'high',w:150,r:95,cam:'Kamera di sisi',cues:['Bongkok sikit, belakang lurus','Lengan atas rapat dengan badan','Luruskan siku ke belakang, tahan 1 saat']},
+lateral:{n:'Lateral raise',eq:'Dumbbell 1.5 kg',j:'shoulder',m:'high',w:75,r:30,cam:'Kamera di depan, nampak pinggang ke atas',cues:['Siku bengkok sikit','Angkat ke sisi sampai paras bahu','Jangan angkat bahu ke telinga']},
+treadmill:{n:'Treadmill incline walk',eq:'Treadmill',time:true,cues:['Incline 3–5, laju selesa (boleh bercakap tapi termengah sikit)','Jangan pegang handle']},
+stepper:{n:'Stepper',eq:'Stepper',time:true,cues:['Badan tegak, langkah penuh','Rehat bila perlu']},
+walk:{n:'Jalan kaki / treadmill santai',eq:'Treadmill',time:true,cues:['Laju santai, incline 1–2']},
+stretch:{n:'Regangan + roller',eq:'Roller',time:true,cues:['Peha, punggung, belakang, bahu','Tahan setiap regangan 30 saat']}
+};
+/* ---------- exercise figures (side view: s,e,w,p,k,a,h ; front view: f:1) ---------- */
+const FIG={
+squat:{prop:'kb',a:{h:[60,18],s:[60,30],e:[68,44],w:[66,36],p:[60,62],k:[62,86],a:[60,110]},b:{h:[76,42],s:[70,54],e:[82,64],w:[80,56],p:[46,80],k:[70,82],a:[62,110]}},
+deadlift:{prop:'kb',a:{h:[60,18],s:[60,30],e:[60,46],w:[60,62],p:[60,62],k:[61,86],a:[60,110]},b:{h:[86,40],s:[76,46],e:[76,64],w:[76,82],p:[46,64],k:[56,86],a:[56,110]}},
+bridge:{prop:'mat',a:{h:[16,100],s:[28,104],e:[42,108],w:[56,108],p:[64,104],k:[82,84],a:[94,108]},b:{h:[16,100],s:[28,104],e:[42,108],w:[56,108],p:[58,78],k:[84,76],a:[94,108]}},
+pushup:{prop:'wall',a:{h:[84,26],s:[78,36],e:[90,42],w:[100,40],p:[60,70],k:[50,90],a:[40,110]},b:{h:[94,32],s:[87,42],e:[84,54],w:[100,40],p:[64,70],k:[52,90],a:[40,110]}},
+row:{prop:'band',a:{h:[50,18],s:[50,30],e:[66,46],w:[84,56],p:[50,62],k:[51,86],a:[50,110]},b:{h:[50,18],s:[50,30],e:[36,54],w:[56,58],p:[50,62],k:[51,86],a:[50,110]}},
+press:{prop:'db',f:1,a:{e:[36,36],w:[38,20]},b:{e:[44,14],w:[48,-4]}},
+curl:{prop:'db',a:{h:[60,18],s:[60,30],e:[60,48],w:[62,66],p:[60,62],k:[61,86],a:[60,110]},b:{h:[60,18],s:[60,30],e:[60,48],w:[70,34],p:[60,62],k:[61,86],a:[60,110]}},
+kick:{prop:'db',a:{h:[80,32],s:[72,40],e:[60,54],w:[62,70],p:[50,62],k:[54,86],a:[52,110]},b:{h:[80,32],s:[72,40],e:[60,54],w:[46,68],p:[50,62],k:[54,86],a:[52,110]}},
+lateral:{prop:'db',f:1,a:{e:[46,50],w:[46,64]},b:{e:[34,36],w:[18,36]}},
+treadmill:{prop:'belt',a:{h:[60,18],s:[60,30],e:[66,46],w:[72,56],e2:[54,46],w2:[50,58],p:[60,62],k:[68,84],a:[74,106],k2:[56,86],a2:[46,104]},b:{h:[62,18],s:[62,30],e:[56,46],w:[52,58],e2:[68,46],w2:[74,56],p:[62,62],k:[58,86],a:[50,104],k2:[70,84],a2:[76,106]}},
+walk:{a:{h:[60,18],s:[60,30],e:[66,46],w:[72,56],e2:[54,46],w2:[50,58],p:[60,62],k:[68,84],a:[74,110],k2:[56,86],a2:[46,110]},b:{h:[62,18],s:[62,30],e:[56,46],w:[52,58],e2:[68,46],w2:[74,56],p:[62,62],k:[58,86],a:[50,110],k2:[70,84],a2:[76,110]}},
+stepper:{prop:'step',a:{h:[60,14],s:[60,26],e:[68,40],w:[72,50],p:[60,58],k:[66,80],a:[62,96],k2:[56,84],a2:[58,106]},b:{h:[60,16],s:[60,28],e:[68,42],w:[72,52],p:[60,60],k:[64,86],a:[62,106],k2:[58,80],a2:[58,96]}},
+stretch:{prop:'mat',a:{h:[60,18],s:[60,30],e:[68,14],w:[72,-2],p:[60,62],k:[61,86],a:[60,110]},b:{h:[80,74],s:[74,62],e:[78,84],w:[80,104],p:[56,62],k:[58,86],a:[58,110]}}
+};
+const FRONT={h:[60,18],sL:[48,32],sR:[72,32],n:[60,30],pc:[60,62],pL:[54,62],pR:[66,62],kL:[53,86],kR:[67,86],aL:[52,110],aR:[68,110]};
+const ln=(a,b,cl)=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"${cl?` class="${cl}"`:''}/>`;
+const mir=p=>[120-p[0],p[1]];
+function propAt(t,w){if(t==='kb')return `<circle cx="${w[0]}" cy="${w[1]+4}" r="6" class="pr"/>`;if(t==='db')return `<rect x="${w[0]-7}" y="${w[1]-3}" width="14" height="6" rx="2" class="pr"/>`;return ''}
+function figPose(F,k){
+  const q=F[k];let g='';
+  if(F.f){const Fr=FRONT,eL=q.e,wL=q.w,eR=mir(q.e),wR=mir(q.w);
+    g+=`<circle cx="60" cy="18" r="8" class="hd"/>`+ln(Fr.n,Fr.pc)+ln(Fr.sL,Fr.sR)+ln(Fr.pL,Fr.pR)+ln(Fr.pL,Fr.kL)+ln(Fr.kL,Fr.aL)+ln(Fr.pR,Fr.kR)+ln(Fr.kR,Fr.aR)+ln(Fr.sL,eL)+ln(eL,wL)+ln(Fr.sR,eR)+ln(eR,wR)+propAt(F.prop,wL)+propAt(F.prop,wR);
+  }else{
+    if(q.k2)g+=`<g class="bk">${ln(q.p,q.k2)+ln(q.k2,q.a2)}${q.e2?ln(q.s,q.e2)+ln(q.e2,q.w2):''}</g>`;
+    g+=`<circle cx="${q.h[0]}" cy="${q.h[1]}" r="8" class="hd"/>`+ln(q.s,q.p)+ln(q.p,q.k)+ln(q.k,q.a)+ln(q.s,q.e)+ln(q.e,q.w)+propAt(F.prop,q.w);
+    if(F.prop==='band')g+=`<line x1="${q.w[0]}" y1="${q.w[1]}" x2="112" y2="56" class="band"/>`;
+  }
+  return g;
+}
+function scene(F){
+  let s='<line x1="0" y1="112" x2="120" y2="112" class="fl"/>';
+  if(F.prop==='wall')s+='<rect x="100" y="0" width="8" height="112" class="wl"/>';
+  if(F.prop==='band')s+='<rect x="110" y="20" width="6" height="92" class="wl"/>';
+  if(F.prop==='mat')s+='<rect x="4" y="110" width="112" height="4" rx="2" class="mt2"/>';
+  if(F.prop==='belt')s+='<rect x="20" y="106" width="84" height="8" rx="4" class="wl"/>';
+  if(F.prop==='step')s+='<rect x="48" y="98" width="24" height="6" rx="2" class="wl"/>';
+  return s;
+}
+function figSVG(id,mode,label){
+  const F=FIG[id];if(!F)return '';
+  const body=mode==='anim'?`<g class="fa">${figPose(F,'a')}</g><g class="fb2">${figPose(F,'b')}</g>`:figPose(F,mode);
+  return `<svg class="fig2" viewBox="0 -12 120 128" role="img" aria-label="${esc(label||EX[id].n)}">${scene(F)}<g class="sk">${body}</g></svg>`;
+}
+
+/* plan: [exId, sets, reps|minutes] ; fast = puasa version */
+const PLAN={
+1:{t:'Kaki & punggung',note:'Hari puasa? Buat versi ringan 1 jam selepas berbuka.',fastOk:true,
+ n:[['squat',3,12],['deadlift',3,12],['bridge',3,15],['stepper',1,10]],
+ f:[['squat',2,12],['deadlift',2,12],['bridge',2,15],['walk',1,10]]},
+2:{t:'Badan atas',n:[['pushup',3,10],['row',3,12],['press',3,12],['curl',3,12],['kick',3,12],['lateral',2,12]]},
+3:{t:'Kardio',n:[['treadmill',1,35],['stepper',1,10],['stretch',1,10]]},
+4:{t:'Full body circuit',note:'Hari puasa? Versi ringan 2 pusingan selepas berbuka.',fastOk:true,
+ n:[['squat',3,12],['pushup',3,10],['deadlift',3,12],['row',3,12],['press',3,12]],
+ f:[['squat',2,12],['pushup',2,10],['deadlift',2,12],['row',2,12],['walk',1,10]]},
+5:{t:'Ringan + regangan',n:[['walk',1,30],['stretch',1,10]]},
+6:{t:'Kaki + bahu',n:[['squat',3,15],['bridge',3,15],['deadlift',3,12],['lateral',2,12],['stepper',1,15]]},
+0:{t:'Rehat aktif',n:[['walk',1,40],['stretch',1,10]]}
+};
+
+/* ---------- state & storage ---------- */
+const DEF_PROFILE={height:160,age:30,sex:'f',goal:60,act:1.375,proteinOverride:0};
+let S={profile:{...DEF_PROFILE},weights:[],day:null};
+const blankDay=d=>({date:d,food:[],water:0,done:{},workouts:[],fast:false});
+const LS={get(k){try{return JSON.parse(localStorage.getItem('sh_'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('sh_'+k,JSON.stringify(v))}catch(e){}}};
+let col=null,sampleFn=null;const q={};
+function save(key){
+  const map={profile:S.profile,weights:{list:S.weights}};const docKey=key==='day'?'day-'+S.day.date:key;
+  const val=key==='day'?S.day:map[key];LS.set(docKey,val);
+  if(!col)return;
+  const body=JSON.parse(JSON.stringify(val));
+  q[docKey]=(q[docKey]||Promise.resolve()).then(()=>col.doc(docKey).set(body)).catch(e=>console.warn('save',e&&e.code));
+}
+function loadLocal(){
+  S.profile={...DEF_PROFILE,...(LS.get('profile')||{})};
+  S.weights=(LS.get('weights')||{}).list||[];
+  S.day=LS.get('day-'+today())||blankDay(today());
+}
+async function initCloud(){
+  try{
+    const db=await claude.use('db'),user=await claude.use('user');
+    if(!db||!user)return;const id=await user.id();if(!id)return;
+    col=db.collection('data/users/'+id);
+    const [p,w,d]=await Promise.all(['profile','weights','day-'+today()].map(k=>col.doc(k).get()));
+    if(p.exists)S.profile={...DEF_PROFILE,...p.data()};else if(LS.get('profile'))save('profile');
+    if(w.exists)S.weights=(w.data().list||[]).slice();else if(S.weights.length)save('weights');
+    if(d.exists){const v=d.data();S.day={...blankDay(today()),...JSON.parse(JSON.stringify(v))}}else if(S.day.food.length||S.day.water)save('day');
+    render();
+  }catch(e){console.warn('db',e&&e.code)}
+}
+async function getSample(){if(sampleFn)return sampleFn;try{sampleFn=await claude.use('sample')}catch(e){}return sampleFn}
+
+/* ---------- numbers ---------- */
+function latest(){return S.weights.length?S.weights[S.weights.length-1]:null}
+function lastBf(){for(let i=S.weights.length-1;i>=0;i--)if(S.weights[i].bf)return S.weights[i];return null}
+function calc(){
+  const p=S.profile,L=latest(),w=L?L.w:70,bfE=lastBf();
+  let bmr,how;
+  if(bfE){const lbm=w*(1-bfE.bf/100);bmr=370+21.6*lbm;how=`Katch-McArdle (body fat ${bfE.bf}% dari ${bfE.d}) — formula sama InBody`}
+  else{bmr=10*w+6.25*p.height-5*p.age+(p.sex==='m'?5:-161);how='Mifflin-St Jeor (berat, tinggi, umur)'}
+  bmr=Math.round(bmr);const tdee=Math.round(bmr*p.act);
+  const kcal=Math.max(1200,Math.round((tdee-500)/10)*10);
+  const protein=p.proteinOverride||Math.round(1.5*p.goal);
+  const water=Math.round(w*35/250)*250;
+  return {w,bmr,how,tdee,kcal,protein,water,carb:Math.round(kcal*0.4/4),fat:Math.round(kcal*0.3/9)};
+}
+function eaten(){return S.day.food.reduce((a,f)=>({kcal:a.kcal+(+f.kcal||0),p:a.p+(+f.p||0),c:a.c+(+f.c||0),f:a.f+(+f.f||0)}),{kcal:0,p:0,c:0,f:0})}
+function repsToday(){return S.day.workouts.reduce((a,x)=>a+(x.reps||0),0)}
+function planToday(){const d=new Date().getDay(),P=PLAN[d];return {d,P,items:(S.day.fast&&P.f)?P.f:P.n}}
+
+/* ---------- rendering ---------- */
+function ring(v,max,color,label,sub){
+  const pct=Math.max(0,Math.min(1,max?v/max:0)),C=2*Math.PI*36;
+  return `<div class="ring"><svg viewBox="0 0 86 86" role="img" aria-label="${esc(label)}"><circle cx="43" cy="43" r="36" fill="none" stroke="var(--line)" stroke-width="9"/><circle cx="43" cy="43" r="36" fill="none" stroke="${color}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C*pct} ${C}" transform="rotate(-90 43 43)"/><text x="43" y="48" text-anchor="middle" font-size="16" font-weight="800" fill="currentColor">${Math.round(pct*100)}%</text></svg><b>${esc(label)}</b><span>${esc(sub)}</span></div>`;
+}
+const ICON={
+food:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4"/></svg>',
+water:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></svg>',
+move:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/></svg>',
+wt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M9 9a4 4 0 0 1 6 0M12 9l1.5-2"/></svg>'};
+function back(){return '<button class="back" data-go="">← Utama</button>'}
+
+function vHome(){
+  const c=calc(),e=eaten(),{P}=planToday(),h=new Date().getHours();
+  const greet=h<12?'Selamat pagi':h<15?'Selamat tengah hari':h<19?'Selamat petang':'Selamat malam';
+  const pLeft=Math.max(0,c.protein-Math.round(e.p));
+  return `<div class="top"><div><h1>${greet}!</h1><div class="mut">${DOW[new Date().getDay()]}, ${new Date().toLocaleDateString('ms-MY',{day:'numeric',month:'long'})} · Pelan hari ini: ${esc(P.t)}${S.day.fast?' · Puasa':''}</div></div></div>
+  <div class="card mb"><div class="grid g4">
+   ${ring(e.kcal,c.kcal,'var(--acc)','Kalori',`${Math.round(e.kcal)} / ${c.kcal} kcal`)}
+   ${ring(e.p,c.protein,'var(--pro)','Protein',`${Math.round(e.p)} / ${c.protein} g`)}
+   ${ring(S.day.water,c.water,'var(--water)','Air',`${S.day.water} / ${c.water} ml`)}
+   ${ring(Object.keys(S.day.done).length,planToday().items.length,'var(--move)','Senam',`${Object.keys(S.day.done).length} / ${planToday().items.length} siap`)}
+  </div>${pLeft?`<div class="hint">Protein kurang <b>${pLeft} g</b> lagi hari ini. ${esc(proteinIdea(pLeft))}</div>`:'<div class="hint">Protein hari ini dah cukup. Bagus!</div>'}</div>
+  <h2>Nak track apa?</h2>
+  <div class="grid">
+   <button class="tile t-food" data-go="makan">${ICON.food}Makan<small>Snap gambar, dapat makro</small></button>
+   <button class="tile t-water" data-go="air">${ICON.water}Minum<small>Tap setiap gelas</small></button>
+   <button class="tile t-move" data-go="senam">${ICON.move}Senam<small>Kamera kira rep</small></button>
+   <button class="tile t-wt" data-go="berat">${ICON.wt}Berat & BMR<small>BMR ${c.bmr} kcal hari ini</small></button>
+  </div>
+  <div class="card mt"><label class="sw"><input type="checkbox" id="fast" ${S.day.fast?'checked':''}> Saya puasa hari ini</label><div class="note">Bila tanda puasa: pelan senam jadi versi ringan (selepas berbuka) dan air dikira antara berbuka hingga sahur.</div></div>`;
+}
+function proteinIdea(g){
+  const opts=[['100 g dada ayam',31],['1 ekor ikan kembung',20],['2 biji telur',12],['1 keping tauhu',10],['1 gelas susu rendah lemak',8]];
+  const pick=[];let left=g;for(const [n,v] of opts){if(left<=0)break;if(v<=left+8){pick.push(n);left-=v}}
+  return pick.length?'Cuba: '+pick.join(' + ')+'.':'';
+}
+
+function vMakan(){
+  const c=calc(),e=eaten(),meals=['Sarapan','Tengah hari','Petang','Malam','Snek'];if(S.day.fast){meals[0]='Sahur';meals[3]='Berbuka'}
+  const row=(n,v,t,col)=>`<div class="mac"><span>${n}</span><div class="bar"><i style="width:${Math.min(100,t?v/t*100:0)}%;background:${col}"></i></div><b>${Math.round(v)} / ${t}</b></div>`;
+  const pLeft=Math.max(0,c.protein-Math.round(e.p)),kLeft=c.kcal-Math.round(e.kcal);
+  return `${back()}<h1>Makan</h1><p class="mut">Sasaran ${c.kcal} kcal (BMR ${c.bmr} × aktiviti − 500).</p>
+  <div class="card mb">${row('Kalori',e.kcal,c.kcal,'var(--acc)')}${row('Protein g',e.p,c.protein,'var(--pro)')}${row('Karbo g',e.c,c.carb,'#d79a1b')}${row('Lemak g',e.f,c.fat,'#7b8794')}
+   <div class="hint">${pLeft?`Protein kurang <b>${pLeft} g</b>. ${esc(proteinIdea(pLeft))}`:'Protein cukup!'} ${kLeft>=0?`Baki kalori: <b>${kLeft} kcal</b>.`:`Lebih <b>${-kLeft} kcal</b> — tambah jalan 20 min.`}</div></div>
+  <div class="card mb"><h2>Tambah makanan</h2>
+   <div class="row"><label class="btn pri" for="fimg">📷 Ambil / pilih gambar</label><input id="fimg" type="file" accept="image/*" capture="environment" class="hid"></div>
+   <div class="row mt"><input id="ftxt" placeholder="atau taip: nasi lemak ayam goreng, teh o kosong"><button id="fgo">Kira</button></div>
+   <div id="fres" class="mt"></div>
+   <label class="f mt">Waktu makan<select id="meal">${meals.map(m=>`<option>${m}</option>`).join('')}</select></label>
+  </div>
+  <div class="card"><h2>Hari ini</h2>${S.day.food.length?`<ul class="list">${S.day.food.map((f,i)=>`<li><div><b>${esc(f.name)}</b><div class="mut">${esc(f.meal)} · ${Math.round(f.kcal)} kcal · P ${Math.round(f.p)} · K ${Math.round(f.c)} · L ${Math.round(f.f)}</div></div><button class="x" data-delf="${i}">Buang</button></li>`).join('')}</ul>`:'<p class="mut">Belum ada makanan direkod.</p>'}</div>`;
+}
+let pending=null;
+function renderPending(){
+  const el=$('#fres');if(!el)return;
+  if(!pending){el.innerHTML='';return}
+  if(pending.loading){el.innerHTML='<p class="mut">Claude sedang kira makro…</p>';return}
+  if(pending.err){el.innerHTML=`<p class="mut">${esc(pending.err)}</p>`;return}
+  el.innerHTML=`<ul class="list">${pending.items.map((it,i)=>`<li><div><input data-pn="${i}" value="${esc(it.name)}" aria-label="Nama"><div class="mut">${Math.round(it.kcal)} kcal · P ${Math.round(it.p)} g · K ${Math.round(it.c)} g · L ${Math.round(it.f)} g</div></div><button class="x" data-pdel="${i}">×</button></li>`).join('')}</ul>${pending.note?`<p class="note">${esc(pending.note)}</p>`:''}<div class="row mt"><button class="pri" id="fsave">Simpan semua</button><button id="fcancel">Batal</button></div><p class="note">Anggaran AI — betulkan jika saiz hidangan lain.</p>`;
+}
+async function analyzeFood(blob,text){
+  const s=await getSample();if(!s){pending={err:'Kira makro dari gambar hanya ada dalam app Claude. Di sini, taip makanan secara manual dalam app Claude.'};renderPending();return}
+  pending={loading:true};renderPending();
+  const prompt=`You are a nutrition estimator for Malaysian food. ${blob?'Look at the photo.':''} ${text?'Food described: '+text:''}
+Identify each food/drink item and estimate a typical Malaysian portion. Use Malaysian Food Composition Database values where you know them.
+Reply ONLY JSON: {"items":[{"name":"name in Malay","portion":"e.g. 1 pinggan","kcal":number,"p":protein_g,"c":carb_g,"f":fat_g}],"note":"one short tip in Malay"}`;
+  try{
+    const opts={modelTier:'default'};if(blob)opts.images=[blob];
+    let v;if(s.json)v=await s.json(prompt,opts);else{const r=await s(prompt,opts);v=JSON.parse(r.text.replace(/^[^{]*/,'').replace(/[^}]*$/,''))}
+    const items=(v.items||[]).map(it=>({name:String(it.name||'Makanan')+(it.portion?' ('+it.portion+')':''),kcal:+it.kcal||0,p:+it.p||0,c:+it.c||0,f:+it.f||0}));
+    pending=items.length?{items,note:String(v.note||'')}:{err:'Tak dapat kenal pasti makanan. Cuba taip nama makanan.'};
+  }catch(e){pending={err:e&&e.code==='rate_limited'?'Terlalu banyak permintaan. Cuba lagi sekejap.':'Tak berjaya kira. Cuba lagi atau taip nama makanan.'}}
+  renderPending();
+}
+function shrink(file){return new Promise((res)=>{const img=new Image();img.onload=()=>{const k=Math.min(1,1024/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=img.width*k;cv.height=img.height*k;cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);cv.toBlob(b=>res(b||file),'image/jpeg',.85);URL.revokeObjectURL(img.src)};img.onerror=()=>res(file);img.src=URL.createObjectURL(file)})}
+
+function vAir(){
+  const c=calc(),pct=Math.min(100,S.day.water/c.water*100);
+  return `${back()}<h1>Minum air</h1><p class="mut">Sasaran ${c.water} ml (35 ml × berat badan).${S.day.fast?' Puasa: minum sikit-sikit dari berbuka hingga sahur.':''}</p>
+  <div class="card" style="text-align:center"><div class="glass"><i style="height:${pct}%"></i></div>
+  <div class="big" style="margin-top:12px">${(S.day.water/1000).toFixed(2)} L</div><div class="mut">${Math.max(0,c.water-S.day.water)} ml lagi</div>
+  <div class="row mt" style="justify-content:center"><button class="pri" data-w="250">+ 1 gelas (250 ml)</button><button data-w="500">+ Botol 500 ml</button><button data-w="-250">− 250</button></div></div>`;
+}
+
+function vBerat(){
+  const c=calc(),p=S.profile,L=latest();
+  return `${back()}<h1>Berat & BMR</h1>
+  <div class="grid mb"><div class="card"><div class="mut">BMR hari ini</div><div class="big" style="font-size:44px">${c.bmr}</div><div class="note">${esc(c.how)}</div></div>
+  <div class="card"><div class="mut">Sasaran makan</div><div class="big" style="font-size:44px">${c.kcal}</div><div class="note">TDEE ${c.tdee} − 500 kcal · protein ${c.protein} g</div></div></div>
+  <div class="card mb"><h2>Masukkan berat hari ini</h2>
+   <div class="row mb"><label class="btn" for="ibimg">📄 Upload keputusan InBody</label><input id="ibimg" type="file" accept="image/*" class="hid"><span id="ibmsg" class="mut"></span></div>
+   <div class="f2"><label class="f">Berat (kg)<input id="iw" type="number" step="0.1" inputmode="decimal" value="${L&&L.d===today()?L.w:''}"></label>
+   <label class="f">Body fat % (pilihan)<input id="ibf" type="number" step="0.1" inputmode="decimal"></label>
+   <label class="f">Otot rangka kg (pilihan)<input id="ismm" type="number" step="0.1" inputmode="decimal"></label>
+   <label class="f">BMR InBody (pilihan)<input id="ibmr" type="number" inputmode="numeric"></label></div>
+   <button class="pri mt" id="wsave">Simpan</button></div>
+  <div class="card mb"><h2>Trend berat</h2>${S.weights.length>1?'<div class="fig" id="wchart"><svg></svg></div>':'<p class="mut">Masukkan berat 2 hari atau lebih untuk lihat trend.</p>'}
+   ${S.weights.length?`<ul class="list mt">${S.weights.slice(-6).reverse().map(x=>`<li><span>${esc(x.d)}</span><b>${esc(x.w)} kg${x.bf?' · '+esc(x.bf)+'%':''}</b></li>`).join('')}</ul>`:''}
+   ${L?`<p class="note">${(L.w-p.goal).toFixed(1)} kg lagi ke ${p.goal} kg. Pada kadar sihat 0.5–0.7 kg seminggu, anggaran ${Math.ceil((L.w-p.goal)/0.7)}–${Math.ceil((L.w-p.goal)/0.5)} minggu.</p>`:''}</div>
+  <div class="card"><h2>Profil</h2><div class="f2">
+   <label class="f">Tinggi (cm)<input id="ph" type="number" value="${p.height}"></label><label class="f">Umur<input id="pa" type="number" value="${p.age}"></label>
+   <label class="f">Berat sasaran (kg)<input id="pg" type="number" step="0.5" value="${p.goal}"></label>
+   <label class="f">Tahap aktiviti<select id="pact">${[[1.2,'Duduk banyak'],[1.375,'Ringan (senam 3–4×/minggu)'],[1.55,'Sederhana (5–6×/minggu)']].map(([v,t])=>`<option value="${v}" ${+p.act===v?'selected':''}>${t}</option>`).join('')}</select></label>
+   <label class="f">Sasaran protein g (0 = auto)<input id="pp" type="number" value="${p.proteinOverride||0}"></label></div>
+   <button class="mt" id="psave">Simpan profil</button></div>`;
+}
+function drawChart(){
+  const box=$('#wchart');if(!box)return;const s=box.querySelector('svg');
+  const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const d=S.weights.slice(-30),ws=d.map(x=>+x.w),g=S.profile.goal;
+   const lo=Math.min(...ws,g)-1,hi=Math.max(...ws)+1,X=i=>40+i*(W-56)/Math.max(1,d.length-1),Y=v=>12+(hi-v)*(H-36)/(hi-lo);
+   s.innerHTML=`<line x1="40" x2="${W-16}" y1="${Y(g)}" y2="${Y(g)}" stroke="var(--move)" stroke-dasharray="5 5"/><text x="${W-16}" y="${Y(g)-6}" text-anchor="end" font-size="12" fill="var(--move)">Sasaran ${g} kg</text>
+   <polyline fill="none" stroke="var(--pro)" stroke-width="3" stroke-linejoin="round" points="${d.map((x,i)=>X(i)+','+Y(+x.w)).join(' ')}"/>
+   ${d.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(+x.w)}" r="4" fill="var(--pro)"/>`).join('')}
+   <text x="4" y="${Y(hi-1)+4}" font-size="12" fill="var(--mut)">${(hi-1).toFixed(0)}</text><text x="4" y="${Y(lo+1)+4}" font-size="12" fill="var(--mut)">${(lo+1).toFixed(0)}</text>
+   ${W>520?`<text x="40" y="${H-4}" font-size="12" fill="var(--mut)">${esc(d[0].d)}</text><text x="${W-16}" y="${H-4}" text-anchor="end" font-size="12" fill="var(--mut)">${esc(d[d.length-1].d)}</text>`:''}`};
+  const chartRO=new ResizeObserver(draw);chartRO.observe(s);draw();
+}
+
+/* ---------- senam ---------- */
+let cur=null; // current exercise session
+function vSenam(){
+  const {d,P,items}=planToday();
+  return `${back()}<h1>Senam</h1>
+  <div id="plan"><div class="days mb" role="tablist">${[1,2,3,4,5,6,0].map(i=>`<button data-day="${i}" class="${i===viewDay?'on':''}">${DOW[i].slice(0,3)}</button>`).join('')}</div>
+  ${planCard(viewDay)}</div>
+  <div id="counter" class="${cur?'':'hid'} mt"></div>`;
+}
+let viewDay=new Date().getDay();
+function planCard(i){
+  const P=PLAN[i],isToday=i===new Date().getDay(),fast=isToday&&S.day.fast&&P.f,items=fast?P.f:P.n;
+  return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${DOW[i]}: ${esc(P.t)}</h2>${fast?'<span class="tag fast">Versi puasa</span>':isToday?'<span class="tag">Hari ini</span>':''}</div>
+  ${P.note?`<p class="note">${esc(P.note)}</p>`:''}
+  ${items.map(([id,sets,n],k)=>{const E=EX[id],done=isToday&&S.day.done[id+k];return `<div class="ex ${done?'done':''}"><div class="info"><div class="thumb">${figSVG(id,'anim')}</div><div><div class="nm">${done?'✓ ':''}${esc(E.n)}</div><div class="sub">${E.time?`${n} minit`:`${sets} set × ${n} rep`} · ${esc(E.eq)}</div></div></div>${E.time?(isToday?`<button class="x" data-tdone="${id+k}">${done?'Siap':'Tanda siap'}</button>`:''):`<button class="x pri" data-start="${id}|${sets}|${n}|${k}|${i}">Mula</button>`}</div>`}).join('')}
+  <p class="note">Rehat 60–90 saat antara set. Bila 12 rep terasa terlalu senang, naik ke dumbbell 2–3 kg.</p></div>`;
+}
+function counterHTML(){
+  const E=EX[cur.id];
+  return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(E.n)}</h2><button class="x" id="cclose">Tutup</button></div>
+  <div class="steps"><div>${figSVG(cur.id,'a','Posisi mula')}1. Mula</div><div>${figSVG(cur.id,'b','Posisi gerak')}2. Gerak</div></div>
+  <ol class="cues">${E.cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ol><p class="mut" style="margin:6px 0 0">📍 ${esc(E.cam)}</p></div>
+  <div class="stage mt"><video id="vid" playsinline muted></video><canvas id="cv"></canvas>
+   <div class="ov" id="ov"><b>Pilih cara rakam</b><span style="font-size:14px">Letak telefon 2–3 m, seluruh badan nampak</span>
+    <div class="row" style="justify-content:center"><button class="pri" id="camlive">Kamera langsung</button><label class="btn" for="vfile">🎥 Rakam / pilih video</label><input id="vfile" type="file" accept="video/*" capture="user" class="hid"></div><span id="camerr" style="font-size:13px;max-width:420px"></span></div></div>
+  <div class="bar mt" aria-label="Kedalaman"><i id="depth" style="width:0;background:var(--move)"></i></div>
+  <div class="cnt"><div class="card"><div>Rep</div><b><span id="reps" class="big" style="font-size:44px">${cur.reps}</span>/${cur.target}</b></div><div class="card"><div>Set</div><b id="sets">${cur.set}/${cur.sets}</b></div><div class="card"><div>Rehat</div><b id="rest">—</b></div></div>
+  <div class="fb" id="fb">Sedia. Mula dari posisi rehat.</div>
+  <div class="row mt"><button id="rminus">− 1 rep</button><button id="rplus">+ 1 rep</button><button class="pri" id="cfin">Siap & simpan</button></div>
+  <p class="note">Kiraan guna sudut sendi (pose AI dalam pelayar, video tak dihantar ke mana-mana). Kalau tersalah kira, betulkan dengan − / +.</p>`;
+}
+const LM={l:{s:11,e:13,w:15,h:23,k:25,a:27},r:{s:12,e:14,w:16,h:24,k:26,a:28}};
+const JT={knee:['h','k','a'],elbow:['s','e','w'],hip:['s','h','k'],shoulder:['h','s','e']};
+function ang(a,b,c,ar){const v1=[(a.x-b.x)*ar,a.y-b.y],v2=[(c.x-b.x)*ar,c.y-b.y];const d=(v1[0]*v2[0]+v1[1]*v2[1])/(Math.hypot(...v1)*Math.hypot(...v2)||1);return Math.acos(Math.max(-1,Math.min(1,d)))*180/Math.PI}
+function onPose(lm,ar){
+  if(!cur||cur.resting)return;const E=EX[cur.id],J=JT[E.j];
+  const vis=side=>J.reduce((a,k)=>a+(lm[LM[side][k]].visibility||0),0);
+  const side=vis('l')>=vis('r')?'l':'r';if(vis(side)<1.5){fb('Badan tak nampak penuh — undur sikit dari kamera',true);return}
+  const [A,B,C]=J.map(k=>lm[LM[side][k]]),a=ang(A,B,C,ar);
+  const prog=E.m==='low'?(E.r-a)/(E.r-E.w):(a-E.r)/(E.w-E.r);
+  const el=$('#depth');if(el)el.style.width=Math.max(0,Math.min(100,prog*100))+'%';
+  const isRest=prog<=0.05,isWork=prog>=1;
+  if(cur.state==='wait'){if(isRest){cur.state='rest';fb('Ok, mula!')}return}
+  if(cur.state==='rest'){if(isWork){cur.state='work'}else cur.peak=Math.max(cur.peak,prog);if(isRest&&cur.peak>0.5){fb(hintFor(E),true);cur.peak=0}return}
+  if(cur.state==='work'&&isRest){cur.state='rest';cur.peak=0;addRep(1)}
+}
+function hintFor(E){return E.m==='low'?(E.j==='knee'?'Separuh rep — turun lagi sampai peha selari lantai':'Separuh rep — bengkokkan penuh'):'Separuh rep — luruskan / angkat penuh'}
+function fb(t,warn){const el=$('#fb');if(el){el.textContent=t;el.className='fb'+(warn?' warn':'')}}
+function addRep(n){
+  if(!cur)return;cur.reps=Math.max(0,cur.reps+n);cur.total=Math.max(0,cur.total+n);$('#reps').textContent=cur.reps;
+  if(n>0)fb(`Bagus! Rep ${cur.reps}`);
+  if(cur.reps>=cur.target){
+    if(cur.set>=cur.sets){fb('Semua set siap! Tekan "Siap & simpan".');cur.resting=true;return}
+    cur.set++;cur.reps=0;cur.resting=true;let t=60;$('#sets').textContent=cur.set+'/'+cur.sets;
+    fb('Set siap. Rehat 60 saat…');cur.timer=setInterval(()=>{t--;const r=$('#rest');if(r)r.textContent=t+'s';if(t<=0){clearInterval(cur.timer);cur.resting=false;cur.state='wait';if(r)r.textContent='—';$('#reps').textContent=0;fb('Set seterusnya — mula!')}},1000);
+  }
+}
+let pose=null,poseReady=null,stream=null,running=false;
+function getPose(){
+  if(poseReady)return poseReady;
+  poseReady=new Promise((res,rej)=>{
+    if(!window.Pose){rej(new Error('nolib'));return}
+    pose=new window.Pose({locateFile:f=>'https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/'+f});
+    pose.setOptions({modelComplexity:0,smoothLandmarks:true,minDetectionConfidence:.5,minTrackingConfidence:.5});
+    pose.onResults(r=>{const cv=$('#cv');if(!cv)return;const ctx=cv.getContext('2d'),im=r.image;cv.width=im.width;cv.height=im.height;ctx.drawImage(im,0,0);
+      if(r.poseLandmarks){const L=r.poseLandmarks;ctx.strokeStyle='#5ee3b0';ctx.lineWidth=Math.max(3,cv.width/160);
+        [[11,13],[13,15],[12,14],[14,16],[11,12],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]].forEach(([a,b])=>{ctx.beginPath();ctx.moveTo(L[a].x*cv.width,L[a].y*cv.height);ctx.lineTo(L[b].x*cv.width,L[b].y*cv.height);ctx.stroke()});
+        onPose(L,cv.width/cv.height)}});
+    pose.initialize().then(res,rej);
+  });
+  return poseReady;
+}
+async function loop(v){
+  if(!running)return;
+  if(v.readyState>=2&&!v.paused&&!v.ended){try{await pose.send({image:v})}catch(e){}}
+  if(v.ended){running=false;fb(`Video tamat. ${cur?cur.total:0} rep dikira. Betulkan jika perlu, kemudian simpan.`);return}
+  requestAnimationFrame(()=>loop(v));
+}
+async function startSource(kind,file){
+  const ov=$('#ov'),v=$('#vid'),err=$('#camerr');
+  err.textContent='Memuatkan model pose…';
+  try{await getPose()}catch(e){err.textContent='Model pose tak dapat dimuat dalam paparan ini. Guna butang − / + untuk kira manual.';return}
+  if(kind==='live'){
+    try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});v.srcObject=stream}
+    catch(e){err.textContent='Kamera langsung disekat dalam paparan ini. Tekan "Rakam / pilih video" — telefon akan buka kamera untuk rakam, kemudian app kira rep dari video.';return}
+  }else{v.srcObject=null;v.src=URL.createObjectURL(file);v.playbackRate=.75}
+  ov.classList.add('hid');await v.play().catch(()=>{});running=true;cur.state='wait';fb('Mula dari posisi rehat…');loop(v);
+}
+function stopSource(){running=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}const v=$('#vid');if(v){v.pause();if(v.src)URL.revokeObjectURL(v.src)}}
+function openCounter(id,sets,n,k){
+  stopSource();cur={id,sets:+sets,target:+n,k,reps:0,set:1,total:0,state:'wait',peak:0,resting:false};
+  const c=$('#counter');c.innerHTML=counterHTML();c.classList.remove('hid');$('#plan').classList.add('hid');scrollTo(0,0);
+}
+function finishCounter(save_){
+  if(cur&&cur.timer)clearInterval(cur.timer);stopSource();
+  if(save_&&cur&&cur.total>0){S.day.workouts.push({ex:cur.id,reps:cur.total,t:Date.now()});if(viewDay===new Date().getDay())S.day.done[cur.id+cur.k]=true;save('day')}
+  cur=null;render();
+}
+
+/* ---------- router & events ---------- */
+const VIEWS={'':vHome,makan:vMakan,air:vAir,senam:vSenam,berat:vBerat};
+function route(){return (location.hash||'').slice(1)}
+function render(){
+  if(S.day.date!==today())S.day=LS.get('day-'+today())||blankDay(today());
+  if(cur&&route()==='senam')return; // keep counter alive
+  const v=VIEWS[route()]||vHome;$('#app').innerHTML=v();
+  if(route()==='makan')renderPending();if(route()==='berat')drawChart();
+}
+window.addEventListener('hashchange',()=>{if(cur&&route()!=='senam'){if(cur.timer)clearInterval(cur.timer);stopSource();cur=null}render();scrollTo(0,0)});
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,[data-go]');if(!t)return;const d=t.dataset;
+  if('go' in d){location.hash=d.go;if(!d.go)render();return}
+  if(d.w){S.day.water=Math.max(0,S.day.water+ +d.w);save('day');render();return}
+  if(d.delf){S.day.food.splice(+d.delf,1);save('day');render();return}
+  if(d.pdel){pending.items.splice(+d.pdel,1);if(!pending.items.length)pending=null;renderPending();return}
+  if(d.day){viewDay=+d.day;if(cur)finishCounter(false);else render();return}
+  if(d.tdone){if(S.day.done[d.tdone])delete S.day.done[d.tdone];else S.day.done[d.tdone]=true;save('day');render();return}
+  if(d.start){const [id,s,n,k]=d.start.split('|');openCounter(id,s,n,k);return}
+  switch(t.id){
+    case 'fgo':{const v=$('#ftxt').value.trim();if(v)analyzeFood(null,v);break}
+    case 'fsave':{const meal=$('#meal').value;document.querySelectorAll('[data-pn]').forEach(i=>{pending.items[+i.dataset.pn].name=i.value});pending.items.forEach(it=>S.day.food.push({...it,meal}));pending=null;save('day');render();break}
+    case 'fcancel':pending=null;renderPending();break;
+    case 'wsave':{const w=parseFloat($('#iw').value);if(!(w>30&&w<250)){$('#iw').focus();break}
+      const e={d:today(),w};const bf=parseFloat($('#ibf').value),smm=parseFloat($('#ismm').value),bm=parseFloat($('#ibmr').value);
+      if(bf>3&&bf<70)e.bf=bf;if(smm>5)e.smm=smm;if(bm>500)e.bmrInbody=bm;
+      S.weights=S.weights.filter(x=>x.d!==e.d);S.weights.push(e);S.weights.sort((a,b)=>a.d<b.d?-1:1);save('weights');render();break}
+    case 'psave':{const p=S.profile;p.height=+$('#ph').value||p.height;p.age=+$('#pa').value||p.age;p.goal=+$('#pg').value||p.goal;p.act=+$('#pact').value;p.proteinOverride=+$('#pp').value||0;save('profile');render();break}
+    case 'camlive':startSource('live');break;
+    case 'rplus':addRep(1);break;
+    case 'rminus':addRep(-1);break;
+    case 'cfin':finishCounter(true);break;
+    case 'cclose':finishCounter(false);break;
+  }
+});
+document.addEventListener('change',async e=>{
+  const t=e.target;
+  if(t.id==='fast'){S.day.fast=t.checked;save('day');render()}
+  if(t.id==='fimg'&&t.files[0]){analyzeFood(await shrink(t.files[0]),$('#ftxt').value.trim())}
+  if(t.id==='vfile'&&t.files[0]){startSource('file',t.files[0])}
+  if(t.id==='ibimg'&&t.files[0]){
+    const m=$('#ibmsg'),s=await getSample();if(!s){m.textContent='Bacaan AI tak tersedia di sini — isi manual.';return}
+    m.textContent='Claude sedang baca InBody…';
+    try{const opts={images:[await shrink(t.files[0])],modelTier:'default'};const p='Read this InBody / body composition result. Reply ONLY JSON: {"weight":kg,"bodyFat":percent,"smm":skeletal_muscle_kg,"bmr":kcal}. Use null for missing values.';
+      let v;if(s.json)v=await s.json(p,opts);else{const r=await s(p,opts);v=JSON.parse(r.text.replace(/^[^{]*/,'').replace(/[^}]*$/,''))}
+      if(v.weight)$('#iw').value=+v.weight;if(v.bodyFat)$('#ibf').value=+v.bodyFat;if(v.smm)$('#ismm').value=+v.smm;if(v.bmr)$('#ibmr').value=+v.bmr;
+      m.textContent='Siap dibaca — semak nombor, kemudian Simpan.'}
+    catch(err){m.textContent='Tak dapat baca gambar. Isi manual.'}
+  }
+});
+loadLocal();render();initCloud();
+}
+</script>
+</body>
+</html>

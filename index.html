@@ -111,6 +111,8 @@ press:{n:'Shoulder press',eq:'Dumbbell 1.5 kg',j:'elbow',m:'high',w:155,r:95,cam
 curl:{n:'Bicep curl',eq:'Dumbbell 1.5 kg',j:'elbow',m:'low',w:60,r:150,cam:'Kamera di sisi, nampak bahu–tangan',cues:['Siku rapat di sisi badan','Angkat sampai dumbbell dekat bahu','Turun perlahan sampai tangan lurus']},
 kick:{n:'Triceps kickback',eq:'Dumbbell 1.5 kg',j:'elbow',m:'high',w:150,r:95,cam:'Kamera di sisi',cues:['Bongkok sikit, belakang lurus','Lengan atas rapat dengan badan','Luruskan siku ke belakang, tahan 1 saat']},
 lateral:{n:'Lateral raise',eq:'Dumbbell 1.5 kg',j:'shoulder',m:'high',w:75,r:30,cam:'Kamera di depan, nampak pinggang ke atas',cues:['Siku bengkok sikit','Angkat ke sisi sampai paras bahu','Jangan angkat bahu ke telinga']},
+kneeraise:{n:'Standing knee raise',eq:'Tiada',j:'hip',m:'low',w:110,r:160,cam:'Kamera di sisi, 2–3 m, nampak seluruh badan',cues:['Berdiri tegak, ketatkan perut','Angkat lutut sampai paras pinggang','Turun perlahan, tukar kaki','Jangan bongkok ke depan']},
+sideleg:{n:'Side leg raise (berdiri)',eq:'Pegang kerusi / dinding',j:'hip',m:'low',w:152,r:170,cam:'Kamera di depan, 2–3 m, nampak seluruh badan',cues:['Pegang kerusi untuk imbang','Angkat kaki ke sisi, jari kaki menghala depan','Rasa otot pinggul sisi bekerja','Turun perlahan, jangan hayun']},
 treadmill:{n:'Treadmill incline walk',eq:'Treadmill',time:true,cues:['Incline 3–5, laju selesa (boleh bercakap tapi termengah sikit)','Jangan pegang handle']},
 stepper:{n:'Stepper',eq:'Stepper',time:true,cues:['Badan tegak, langkah penuh','Rehat bila perlu']},
 walk:{n:'Jalan kaki / treadmill santai',eq:'Treadmill',time:true,cues:['Laju santai, incline 1–2']},
@@ -127,6 +129,12 @@ press:{prop:'db',f:1,a:{e:[36,36],w:[38,20]},b:{e:[44,14],w:[48,-4]}},
 curl:{prop:'db',a:{h:[60,18],s:[60,30],e:[60,48],w:[62,66],p:[60,62],k:[61,86],a:[60,110]},b:{h:[60,18],s:[60,30],e:[60,48],w:[70,34],p:[60,62],k:[61,86],a:[60,110]}},
 kick:{prop:'db',a:{h:[80,32],s:[72,40],e:[60,54],w:[62,70],p:[50,62],k:[54,86],a:[52,110]},b:{h:[80,32],s:[72,40],e:[60,54],w:[46,68],p:[50,62],k:[54,86],a:[52,110]}},
 lateral:{prop:'db',f:1,a:{e:[46,50],w:[46,64]},b:{e:[34,36],w:[18,36]}},
+sideleg:{f:1,a:{e:[42,48],w:[40,64]},b:{e:[42,48],w:[40,64],kR:[78,84],aR:[90,106]}},
+kneeraise:{a:{h:[60,18],s:[60,30],e:[54,46],w:[60,56],p:[60,62],k:[61,86],a:[60,110]},b:{h:[60,18],s:[60,30],e:[54,46],w:[60,56],p:[60,62],k:[82,62],a:[82,86],k2:[61,86],a2:[60,110]}},
+plank:{prop:'mat',a:{h:[98,78],s:[88,86],e:[88,106],w:[104,108],p:[56,92],k:[36,100],a:[16,108]},b:{h:[98,80],s:[88,88],e:[88,106],w:[104,108],p:[56,95],k:[36,101],a:[16,108]}},
+deadbug:{prop:'mat',a:{h:[16,100],s:[28,104],e:[30,84],w:[30,66],e2:[30,84],w2:[30,66],p:[60,106],k:[62,82],a:[82,82],k2:[62,82],a2:[82,82]},b:{h:[16,100],s:[28,104],e:[16,90],w:[2,84],e2:[30,84],w2:[30,66],p:[60,106],k:[80,100],a:[102,104],k2:[62,82],a2:[82,82]}},
+sidelying:{prop:'mat',a:{h:[14,96],s:[26,100],e:[30,90],w:[40,96],p:[60,102],k:[84,104],a:[108,106]},b:{h:[14,96],s:[26,100],e:[30,90],w:[40,96],p:[60,102],k:[82,88],a:[104,76],k2:[84,104],a2:[108,106]}},
+clamshell:{prop:'mat',a:{h:[14,96],s:[26,100],e:[30,90],w:[40,96],p:[60,102],k:[80,96],a:[70,106]},b:{h:[14,96],s:[26,100],e:[30,90],w:[40,96],p:[60,102],k:[76,80],a:[70,104],k2:[80,98],a2:[70,106]}},
 treadmill:{prop:'belt',a:{h:[60,18],s:[60,30],e:[66,46],w:[72,56],e2:[54,46],w2:[50,58],p:[60,62],k:[68,84],a:[74,106],k2:[56,86],a2:[46,104]},b:{h:[62,18],s:[62,30],e:[56,46],w:[52,58],e2:[68,46],w2:[74,56],p:[62,62],k:[58,86],a:[50,104],k2:[70,84],a2:[76,106]}},
 walk:{a:{h:[60,18],s:[60,30],e:[66,46],w:[72,56],e2:[54,46],w2:[50,58],p:[60,62],k:[68,84],a:[74,110],k2:[56,86],a2:[46,110]},b:{h:[62,18],s:[62,30],e:[56,46],w:[52,58],e2:[68,46],w2:[74,56],p:[62,62],k:[58,86],a:[50,110],k2:[70,84],a2:[76,110]}},
 stepper:{prop:'step',a:{h:[60,14],s:[60,26],e:[68,40],w:[72,50],p:[60,58],k:[66,80],a:[62,96],k2:[56,84],a2:[58,106]},b:{h:[60,16],s:[60,28],e:[68,42],w:[72,52],p:[60,60],k:[64,86],a:[62,106],k2:[58,80],a2:[58,96]}},
@@ -139,7 +147,7 @@ function propAt(t,w){if(t==='kb')return `<circle cx="${w[0]}" cy="${w[1]+4}" r="
 function figPose(F,k){
   const q=F[k];let g='';
   if(F.f){const Fr=FRONT,eL=q.e,wL=q.w,eR=mir(q.e),wR=mir(q.w);
-    g+=`<circle cx="60" cy="18" r="8" class="hd"/>`+ln(Fr.n,Fr.pc)+ln(Fr.sL,Fr.sR)+ln(Fr.pL,Fr.pR)+ln(Fr.pL,Fr.kL)+ln(Fr.kL,Fr.aL)+ln(Fr.pR,Fr.kR)+ln(Fr.kR,Fr.aR)+ln(Fr.sL,eL)+ln(eL,wL)+ln(Fr.sR,eR)+ln(eR,wR)+propAt(F.prop,wL)+propAt(F.prop,wR);
+    g+=`<circle cx="60" cy="18" r="8" class="hd"/>`+ln(Fr.n,Fr.pc)+ln(Fr.sL,Fr.sR)+ln(Fr.pL,Fr.pR)+ln(Fr.pL,Fr.kL)+ln(Fr.kL,Fr.aL)+ln(Fr.pR,q.kR||Fr.kR)+ln(q.kR||Fr.kR,q.aR||Fr.aR)+ln(Fr.sL,eL)+ln(eL,wL)+ln(Fr.sR,eR)+ln(eR,wR)+propAt(F.prop,wL)+propAt(F.prop,wR);
   }else{
     if(q.k2)g+=`<g class="bk">${ln(q.p,q.k2)+ln(q.k2,q.a2)}${q.e2?ln(q.s,q.e2)+ln(q.e2,q.w2):''}</g>`;
     g+=`<circle cx="${q.h[0]}" cy="${q.h[1]}" r="8" class="hd"/>`+ln(q.s,q.p)+ln(q.p,q.k)+ln(q.k,q.a)+ln(q.s,q.e)+ln(q.e,q.w)+propAt(F.prop,q.w);
@@ -164,17 +172,17 @@ function figSVG(id,mode,label){
 
 /* plan: [exId, sets, reps|minutes] ; fast = puasa version */
 const PLAN={
-1:{t:'Kaki & punggung',note:'Hari puasa? Buat versi ringan 1 jam selepas berbuka.',fastOk:true,
- n:[['squat',3,12],['deadlift',3,12],['bridge',3,15],['stepper',1,10]],
+1:{t:'Kaki, punggung & pinggul',core:1,note:'Hari puasa? Buat versi ringan 1 jam selepas berbuka.',fastOk:true,
+ n:[['squat',3,12],['deadlift',3,12],['bridge',3,15],['kneeraise',3,12],['sideleg',2,12],['stepper',1,10]],
  f:[['squat',2,12],['deadlift',2,12],['bridge',2,15],['walk',1,10]]},
-2:{t:'Badan atas',n:[['pushup',3,10],['row',3,12],['press',3,12],['curl',3,12],['kick',3,12],['lateral',2,12]]},
+2:{t:'Badan atas + perut',core:1,n:[['pushup',3,10],['row',3,12],['press',3,12],['curl',3,12],['kick',3,12],['lateral',2,12]]},
 3:{t:'Kardio',n:[['treadmill',1,35],['stepper',1,10],['stretch',1,10]]},
-4:{t:'Full body circuit',note:'Hari puasa? Versi ringan 2 pusingan selepas berbuka.',fastOk:true,
+4:{t:'Full body circuit + perut',core:1,note:'Hari puasa? Versi ringan 2 pusingan selepas berbuka.',fastOk:true,
  n:[['squat',3,12],['pushup',3,10],['deadlift',3,12],['row',3,12],['press',3,12]],
  f:[['squat',2,12],['pushup',2,10],['deadlift',2,12],['row',2,12],['walk',1,10]]},
 5:{t:'Ringan + regangan',n:[['walk',1,30],['stretch',1,10]]},
-6:{t:'Full body A (tangan, kaki, belakang)',n:[['squat',3,12],['deadlift',3,12],['row',3,12],['press',3,12],['curl',3,12],['kick',3,12],['bridge',3,15],['stretch',1,10]]},
-0:{t:'Full body B (tangan, kaki, belakang)',n:[['squat',3,15],['pushup',3,12],['row',3,15],['deadlift',3,12],['lateral',3,12],['curl',2,12],['bridge',3,15],['walk',1,20]]}
+6:{t:'Full body A + perut & pinggul',core:1,n:[['squat',3,12],['deadlift',3,12],['row',3,12],['press',3,12],['curl',3,12],['kick',3,12],['bridge',3,15],['sideleg',2,12],['stretch',1,10]]},
+0:{t:'Full body B + pinggul',n:[['squat',3,15],['pushup',3,12],['row',3,15],['deadlift',3,12],['lateral',3,12],['curl',2,12],['bridge',3,15],['kneeraise',3,12],['walk',1,20]]}
 };
 
 const ACTS=[['Jalan santai',3.0],['Jalan laju',4.3],['Treadmill incline',5.0],['Stepper',6.0],['Joging',7.0],['Basikal',6.0],['Berenang',6.0],['Badminton',5.5],['Zumba / aerobik',6.5],['Senaman beban',3.5],['Regangan / yoga',2.5],['Kerja rumah',3.3]];
@@ -405,6 +413,7 @@ function soundBtn(){return `<button class="x" id="sndtog">${soundOn?'🔊 Bunyi 
 /* ---------- warm-up / cool-down ---------- */
 const GUIDE={
 warm:{n:'Warm-up',icon:'🔥',steps:[['Jalan setempat (angkat lutut)',60,'walk'],['Pusing bahu ke belakang',30,null],['Pusing lengan besar-besar',30,'lateral'],['Pusing pinggul',30,null],['Squat separuh tanpa beban',45,'squat'],['Langkah ke sisi + angkat tangan',60,'lateral'],['Hayun kaki depan-belakang',45,null]]},
+core:{n:'Perut & pinggul',icon:'💪',steps:[['Plank (lutut di lantai pun boleh)',30,'plank'],['Rehat',15,null],['Dead bug — tangan & kaki bertentangan',40,'deadbug'],['Rehat',15,null],['Reverse crunch — tarik lutut ke dada',40,null],['Rehat',15,null],['Side plank — kiri',20,null],['Side plank — kanan',20,null],['Clamshell — kiri (pakai band)',30,'clamshell'],['Clamshell — kanan',30,'clamshell'],['Angkat kaki baring sisi — kiri',30,'sidelying'],['Angkat kaki baring sisi — kanan',30,'sidelying'],['Glute bridge — tahan di atas',30,'bridge']]},
 cool:{n:'Cool-down',icon:'🧘',steps:[['Jalan perlahan setempat',60,'walk'],['Regang peha depan — kaki kiri',30,null],['Regang peha depan — kaki kanan',30,null],['Tunduk sentuh hujung kaki',40,'stretch'],['Regang dada — genggam tangan di belakang',30,null],['Regang triceps — tangan kiri',20,null],['Regang triceps — tangan kanan',20,null],['Tarik nafas dalam, hembus perlahan',40,null]]}};
 const gMin=k=>Math.round(GUIDE[k].steps.reduce((a,x)=>a+x[1],0)/60);
 let gd=null;
@@ -421,8 +430,8 @@ function tickGuide(){if(!gd||gd.paused)return;const G=GUIDE[gd.k],st=G.steps[gd.
   const tm=$('#gtime'),br=$('#gbar');if(tm)tm.textContent=gd.t+'s';if(br)br.style.width=(1-gd.t/st[1])*100+'%';
   if(gd.t<=0)nextGuide()}
 function nextGuide(){const G=GUIDE[gd.k];gd.i++;
-  if(gd.i>=G.steps.length){clearInterval(gd.timer);const k=gd.k;gd=null;beep(880,.3);say(k==='warm'?'Warm-up siap! Badan dah panas, jom mula senaman.':'Cool-down siap. Syabas, senaman hari ini selesai!');
-    if(!S.day.done[k]){S.day.done[k]=true;S.day.workouts.push({ex:k,key:k,name:G.n,min:gMin(k),kcal:kcalFor(k==='warm'?3.5:2.5,gMin(k),calc().w),t:Date.now()});save('day')}
+  if(gd.i>=G.steps.length){clearInterval(gd.timer);const k=gd.k;gd=null;beep(880,.3);say(k==='warm'?'Warm-up siap! Badan dah panas, jom mula senaman.':k==='core'?'Syabas! Latihan perut dan pinggul siap.':'Cool-down siap. Syabas, senaman hari ini selesai!');
+    if(!S.day.done[k]){S.day.done[k]=true;S.day.workouts.push({ex:k,key:k,name:G.n,min:gMin(k),kcal:kcalFor(k==='warm'?3.5:k==='core'?3.8:2.5,gMin(k),calc().w),t:Date.now()});save('day')}
     render();return}
   gd.t=G.steps[gd.i][1];beep(990,.2);say(G.steps[gd.i][0]);renderGuide()}
 function closeGuide(){if(gd&&gd.timer)clearInterval(gd.timer);gd=null;try{speechSynthesis.cancel()}catch(e){}render()}
@@ -445,7 +454,7 @@ function planCard(i){
   return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${DOW[i]}: ${esc(P.t)}</h2>${fast?'<span class="tag fast">Versi puasa</span>':isToday?'<span class="tag">Hari ini</span>':''}</div>
   ${P.note?`<p class="note">${esc(P.note)}</p>`:''}
   ${guideRow('warm',isToday)}${items.map(([id,sets,n],k)=>{const E=EX[id],done=isToday&&S.day.done[id+k];return `<div class="ex ${done?'done':''}"><div class="info"><div class="thumb">${figSVG(id,'anim')}</div><div><div class="nm">${done?'✓ ':''}${esc(E.n)}</div><div class="sub">${E.time?`${n} minit`:`${sets} set × ${n} rep`} · ${esc(E.eq)}</div></div></div>${E.time?(isToday?`<button class="x" data-tdone="${id+k}|${n}">${done?'✓ Siap':'Tanda siap'}</button>`:''):`<button class="x pri" data-start="${id}|${sets}|${n}|${k}|${i}">Mula</button>`}</div>`}).join('')}
-  ${guideRow('cool',isToday)}
+  ${P.core?guideRow('core',isToday):''}${guideRow('cool',isToday)}
   <p class="note">Rehat 60–90 saat antara set. Bila 12 rep terasa terlalu senang, naik ke dumbbell 2–3 kg.</p></div>`;
 }
 function counterHTML(){

@@ -392,28 +392,65 @@ function drawChart(){
   const chartRO=new ResizeObserver(draw);chartRO.observe(s);draw();
 }
 
+/* ---------- sound ---------- */
+let soundOn=LS.get('sound')!==false,actx=null,voice=null;
+const NUM=['kosong','satu','dua','tiga','empat','lima','enam','tujuh','lapan','sembilan','sepuluh','sebelas'];
+function malayNum(n){n=+n;if(n<12)return NUM[n];if(n<20)return NUM[n-10]+' belas';const t=Math.floor(n/10),u=n%10;return (t===1?'sepuluh':NUM[t]+' puluh')+(u?' '+NUM[u]:'')}
+function pickVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>/^ms/i.test(x.lang))||v.find(x=>/^id/i.test(x.lang))||null}catch(e){}}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+function say(t){if(!soundOn)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(voice){u.voice=voice;u.lang=voice.lang}else u.lang='ms-MY';u.rate=1.05;speechSynthesis.speak(u)}catch(e){}}
+function beep(f,d){if(!soundOn)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d)}catch(e){}}
+function unlockAudio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}}
+function soundBtn(){return `<button class="x" id="sndtog">${soundOn?'🔊 Bunyi on':'🔇 Bunyi off'}</button>`}
+/* ---------- warm-up / cool-down ---------- */
+const GUIDE={
+warm:{n:'Warm-up',icon:'🔥',steps:[['Jalan setempat (angkat lutut)',60,'walk'],['Pusing bahu ke belakang',30,null],['Pusing lengan besar-besar',30,'lateral'],['Pusing pinggul',30,null],['Squat separuh tanpa beban',45,'squat'],['Langkah ke sisi + angkat tangan',60,'lateral'],['Hayun kaki depan-belakang',45,null]]},
+cool:{n:'Cool-down',icon:'🧘',steps:[['Jalan perlahan setempat',60,'walk'],['Regang peha depan — kaki kiri',30,null],['Regang peha depan — kaki kanan',30,null],['Tunduk sentuh hujung kaki',40,'stretch'],['Regang dada — genggam tangan di belakang',30,null],['Regang triceps — tangan kiri',20,null],['Regang triceps — tangan kanan',20,null],['Tarik nafas dalam, hembus perlahan',40,null]]}};
+const gMin=k=>Math.round(GUIDE[k].steps.reduce((a,x)=>a+x[1],0)/60);
+let gd=null;
+function openGuide(k){stopSource();if(gd&&gd.timer)clearInterval(gd.timer);gd={k,i:0,t:GUIDE[k].steps[0][1],paused:false};const c=$('#counter');c.classList.remove('hid');$('#plan').classList.add('hid');scrollTo(0,0);renderGuide();say(`${GUIDE[k].n}. Mula: ${GUIDE[k].steps[0][0]}`);gd.timer=setInterval(tickGuide,1000)}
+function renderGuide(){const G=GUIDE[gd.k],st=G.steps[gd.i],nx=G.steps[gd.i+1];
+  $('#counter').innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${G.icon} ${G.n}</h2><div class="row">${soundBtn()}<button class="x" id="gstop">Tutup</button></div></div>
+  <div class="mut mt">Langkah ${gd.i+1} / ${G.steps.length}</div><div style="font-size:24px;font-weight:800;margin:6px 0">${esc(st[0])}</div>
+  ${st[2]?`<div style="max-width:220px;margin:0 auto">${figSVG(st[2],'anim',st[0])}</div>`:''}
+  <div class="big" style="text-align:center" id="gtime">${gd.t}s</div><div class="bar"><i style="width:${(1-gd.t/st[1])*100}%;background:var(--move)" id="gbar"></i></div>
+  <p class="mut mt">${nx?'Seterusnya: '+esc(nx[0]):'Langkah terakhir'}</p>
+  <div class="row"><button id="gpause">${gd.paused?'▶ Sambung':'⏸ Rehat'}</button><button id="gskip">Langkau ⏭</button></div></div>`;}
+function tickGuide(){if(!gd||gd.paused)return;const G=GUIDE[gd.k],st=G.steps[gd.i];gd.t--;
+  if(gd.t<=3&&gd.t>0)beep(660,.1);
+  const tm=$('#gtime'),br=$('#gbar');if(tm)tm.textContent=gd.t+'s';if(br)br.style.width=(1-gd.t/st[1])*100+'%';
+  if(gd.t<=0)nextGuide()}
+function nextGuide(){const G=GUIDE[gd.k];gd.i++;
+  if(gd.i>=G.steps.length){clearInterval(gd.timer);const k=gd.k;gd=null;beep(880,.3);say(k==='warm'?'Warm-up siap! Badan dah panas, jom mula senaman.':'Cool-down siap. Syabas, senaman hari ini selesai!');
+    if(!S.day.done[k]){S.day.done[k]=true;S.day.workouts.push({ex:k,key:k,name:G.n,min:gMin(k),kcal:kcalFor(k==='warm'?3.5:2.5,gMin(k),calc().w),t:Date.now()});save('day')}
+    render();return}
+  gd.t=G.steps[gd.i][1];beep(990,.2);say(G.steps[gd.i][0]);renderGuide()}
+function closeGuide(){if(gd&&gd.timer)clearInterval(gd.timer);gd=null;try{speechSynthesis.cancel()}catch(e){}render()}
 /* ---------- senam ---------- */
 let cur=null; // current exercise session
 function vSenam(){
   const {d,P,items}=planToday();
   const c=calc();
   return `${back()}<h1>Senam</h1>
-  <div id="plan"><div class="card mb"><h2>Tambah senaman lain</h2><div class="f2"><label class="f">Aktiviti<select id="actsel">${ACTS.map((a,i)=>`<option value="${i}">${a[0]}</option>`).join('')}</select></label><label class="f">Minit<input id="actmin" type="number" inputmode="numeric" value="30"></label></div><button class="mt pri" id="actadd">Tambah</button>
-   <p class="note">Hari ini: <b>${burned()} kcal</b> dibakar${S.day.workouts.length?' — '+S.day.workouts.map(x=>esc(x.name||EX[x.ex]?.n||x.ex)).join(', '):''}. Separuh daripadanya ditambah ke bajet makan (anggaran pembakaran selalunya terlebih).</p></div><div class="days mb" role="tablist">${[1,2,3,4,5,6,0].map(i=>`<button data-day="${i}" class="${i===viewDay?'on':''}">${DOW[i].slice(0,3)}</button>`).join('')}</div>
-  ${planCard(viewDay)}</div>
+  <div id="plan"><div class="days mb" role="tablist">${[1,2,3,4,5,6,0].map(i=>`<button data-day="${i}" class="${i===viewDay?'on':''}">${DOW[i].slice(0,3)}</button>`).join('')}</div>
+  ${planCard(viewDay)}<div class="card mt"><h2>Tambah senaman lain</h2><div class="f2"><label class="f">Aktiviti<select id="actsel">${ACTS.map((a,i)=>`<option value="${i}">${a[0]}</option>`).join('')}</select></label><label class="f">Minit<input id="actmin" type="number" inputmode="numeric" value="30"></label></div><button class="mt pri" id="actadd">Tambah</button>
+   <p class="note">Hari ini: <b>${burned()} kcal</b> dibakar${S.day.workouts.length?' — '+S.day.workouts.map(x=>esc(x.name||EX[x.ex]?.n||x.ex)).join(', '):''}. Separuh daripadanya ditambah ke bajet makan (anggaran pembakaran selalunya terlebih).</p></div></div>
   <div id="counter" class="${cur?'':'hid'} mt"></div>`;
 }
 let viewDay=new Date().getDay();
+function guideRow(k,isToday){const G=GUIDE[k],done=isToday&&S.day.done[k];
+  return `<div class="ex ${done?'done':''}" style="background:${k==='warm'?'var(--accs)':'var(--moves)'}"><div><div class="nm">${done?'✓ ':''}${G.icon} ${G.n}</div><div class="sub">${gMin(k)} minit · ${G.steps.length} langkah berpandu suara</div></div><button class="x pri" data-guide="${k}">Mula</button></div>`}
 function planCard(i){
   const P=PLAN[i],isToday=i===new Date().getDay(),fast=isToday&&S.day.fast&&P.f,items=fast?P.f:P.n;
   return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${DOW[i]}: ${esc(P.t)}</h2>${fast?'<span class="tag fast">Versi puasa</span>':isToday?'<span class="tag">Hari ini</span>':''}</div>
   ${P.note?`<p class="note">${esc(P.note)}</p>`:''}
-  ${items.map(([id,sets,n],k)=>{const E=EX[id],done=isToday&&S.day.done[id+k];return `<div class="ex ${done?'done':''}"><div class="info"><div class="thumb">${figSVG(id,'anim')}</div><div><div class="nm">${done?'✓ ':''}${esc(E.n)}</div><div class="sub">${E.time?`${n} minit`:`${sets} set × ${n} rep`} · ${esc(E.eq)}</div></div></div>${E.time?(isToday?`<button class="x" data-tdone="${id+k}|${n}">${done?'✓ Siap':'Tanda siap'}</button>`:''):`<button class="x pri" data-start="${id}|${sets}|${n}|${k}|${i}">Mula</button>`}</div>`}).join('')}
+  ${guideRow('warm',isToday)}${items.map(([id,sets,n],k)=>{const E=EX[id],done=isToday&&S.day.done[id+k];return `<div class="ex ${done?'done':''}"><div class="info"><div class="thumb">${figSVG(id,'anim')}</div><div><div class="nm">${done?'✓ ':''}${esc(E.n)}</div><div class="sub">${E.time?`${n} minit`:`${sets} set × ${n} rep`} · ${esc(E.eq)}</div></div></div>${E.time?(isToday?`<button class="x" data-tdone="${id+k}|${n}">${done?'✓ Siap':'Tanda siap'}</button>`:''):`<button class="x pri" data-start="${id}|${sets}|${n}|${k}|${i}">Mula</button>`}</div>`}).join('')}
+  ${guideRow('cool',isToday)}
   <p class="note">Rehat 60–90 saat antara set. Bila 12 rep terasa terlalu senang, naik ke dumbbell 2–3 kg.</p></div>`;
 }
 function counterHTML(){
   const E=EX[cur.id];
-  return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(E.n)}</h2><button class="x" id="cclose">Tutup</button></div>
+  return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(E.n)}</h2><div class="row">${soundBtn()}<button class="x" id="cclose">Tutup</button></div></div>
   <div class="steps"><div>${figSVG(cur.id,'a','Posisi mula')}1. Mula</div><div>${figSVG(cur.id,'b','Posisi gerak')}2. Gerak</div></div>
   <ol class="cues">${E.cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ol><p class="mut" style="margin:6px 0 0">📍 ${esc(E.cam)}</p></div>
   <div class="stage mt"><video id="vid" playsinline muted></video><canvas id="cv"></canvas>
@@ -436,19 +473,24 @@ function onPose(lm,ar){
   const prog=E.m==='low'?(E.r-a)/(E.r-E.w):(a-E.r)/(E.w-E.r);
   const el=$('#depth');if(el)el.style.width=Math.max(0,Math.min(100,prog*100))+'%';
   const isRest=prog<=0.05,isWork=prog>=1;
-  if(cur.state==='wait'){if(isRest){cur.state='rest';fb('Ok, mula!')}return}
-  if(cur.state==='rest'){if(isWork){cur.state='work'}else cur.peak=Math.max(cur.peak,prog);if(isRest&&cur.peak>0.5){fb(hintFor(E),true);cur.peak=0}return}
+  if(cur.state==='wait'){if(isRest){cur.state='rest';fb('Ok, mula!');say('Okey, mula')}return}
+  if(cur.state==='rest'){if(isWork){cur.state='work'}else cur.peak=Math.max(cur.peak,prog);if(isRest&&cur.peak>0.5){fb(hintFor(E),true);say('Separuh rep, cuba penuh');cur.peak=0}return}
   if(cur.state==='work'&&isRest){cur.state='rest';cur.peak=0;addRep(1)}
 }
 function hintFor(E){return E.m==='low'?(E.j==='knee'?'Separuh rep — turun lagi sampai peha selari lantai':'Separuh rep — bengkokkan penuh'):'Separuh rep — luruskan / angkat penuh'}
 function fb(t,warn){const el=$('#fb');if(el){el.textContent=t;el.className='fb'+(warn?' warn':'')}}
+const PRAISE=['Bagus!','Hebat!','Mantap!','Syabas!','Terbaik!','Kuat betul!'];
 function addRep(n){
   if(!cur)return;cur.reps=Math.max(0,cur.reps+n);cur.total=Math.max(0,cur.total+n);$('#reps').textContent=cur.reps;
-  if(n>0)fb(`Bagus! Rep ${cur.reps}`);
+  if(n>0){fb(`Bagus! Rep ${cur.reps}`);if(cur.reps<cur.target)say(malayNum(cur.reps))}
   if(cur.reps>=cur.target){
-    if(cur.set>=cur.sets){fb('Semua set siap! Tekan "Siap & simpan".');cur.resting=true;return}
-    cur.set++;cur.reps=0;cur.resting=true;let t=60;$('#sets').textContent=cur.set+'/'+cur.sets;
-    fb('Set siap. Rehat 60 saat…');cur.timer=setInterval(()=>{t--;const r=$('#rest');if(r)r.textContent=t+'s';if(t<=0){clearInterval(cur.timer);cur.resting=false;cur.state='wait';if(r)r.textContent='—';$('#reps').textContent=0;fb('Set seterusnya — mula!')}},1000);
+    const pr=PRAISE[Math.floor(Math.random()*PRAISE.length)];
+    if(cur.set>=cur.sets){fb('Semua set siap! Tekan "Siap & simpan".');cur.resting=true;say(`${malayNum(cur.reps)}. ${pr} Tahniah, semua set siap!`);beep(880,.25);return}
+    const done=cur.set;cur.set++;cur.reps=0;cur.resting=true;let t=60;$('#sets').textContent=cur.set+'/'+cur.sets;
+    fb(`${pr} Set ${done} siap. Rehat 60 saat…`);say(`${malayNum(cur.target)}. ${pr} Set ${malayNum(done)} siap. Rehat enam puluh saat.`);beep(880,.2);
+    cur.timer=setInterval(()=>{t--;const r=$('#rest');if(r)r.textContent=t+'s';
+      if(t===10)say('Sepuluh saat lagi');if(t<=3&&t>0)beep(660,.12);
+      if(t<=0){clearInterval(cur.timer);cur.resting=false;cur.state='wait';if(r)r.textContent='—';$('#reps').textContent=0;fb('Set seterusnya — mula!');beep(990,.3);say(`Mula set ${malayNum(cur.set)}`)}},1000);
   }
 }
 let pose=null,poseReady=null,stream=null,running=false;
@@ -514,11 +556,11 @@ function route(){return (location.hash||'').slice(1)}
 function render(){
   if(LS.get('pin')&&!unlocked()){showLock();return}
   if(S.day.date!==today())S.day=LS.get('day-'+today())||blankDay(today());
-  if(cur&&route()==='senam')return; // keep counter alive
+  if((cur||gd)&&route()==='senam')return; // keep counter alive
   const v=VIEWS[route()]||vHome;$('#app').innerHTML=v();
   if(route()==='makan'){renderPending();renderFoods()}if(route()==='berat')drawChart();
 }
-window.addEventListener('hashchange',()=>{if(cur&&route()!=='senam'){if(cur.timer)clearInterval(cur.timer);stopSource();cur=null}render();scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{if(gd&&route()!=='senam'){clearInterval(gd.timer);gd=null}if(cur&&route()!=='senam'){if(cur.timer)clearInterval(cur.timer);stopSource();cur=null}render();scrollTo(0,0)});
 document.addEventListener('click',e=>{
   const t=e.target.closest('button,[data-go]');if(!t)return;const d=t.dataset;
   if('go' in d){location.hash=d.go;if(!d.go)render();return}
@@ -526,12 +568,13 @@ document.addEventListener('click',e=>{
   if(d.delf){S.day.food.splice(+d.delf,1);save('day');render();return}
   if(d.fadd){const f=FOODS[+d.fadd];addFood({name:f[0],kcal:f[1],p:f[2],c:f[3],f:f[4],s:f[5]});return}
   if(d.pdel){pending.items.splice(+d.pdel,1);if(!pending.items.length)pending=null;renderPending();return}
-  if(d.day){viewDay=+d.day;if(cur)finishCounter(false);else render();return}
+  if(d.day){viewDay=+d.day;if(gd){clearInterval(gd.timer);gd=null}if(cur)finishCounter(false);else render();return}
   if(d.tdone){const key=d.tdone,[id,min]=key.split('|');
     if(S.day.done[id]){delete S.day.done[id];S.day.workouts=S.day.workouts.filter(x=>x.key!==id)}
     else{S.day.done[id]=true;const ex=id.replace(/\d+$/,'');S.day.workouts.push({ex,key:id,name:EX[ex].n,min:+min,kcal:kcalFor(TMET[ex]||3,+min,calc().w),t:Date.now()})}
     save('day');render();return}
-  if(d.start){const [id,s,n,k]=d.start.split('|');openCounter(id,s,n,k);return}
+  if(d.guide){unlockAudio();openGuide(d.guide);return}
+  if(d.start){unlockAudio();const [id,s,n,k]=d.start.split('|');openCounter(id,s,n,k);return}
   switch(t.id){
     case 'fgo':{const v=$('#ftxt').value.trim();if(v)analyzeFood(null,v);break}
     case 'fsave':{const meal=$('#meal').value;document.querySelectorAll('[data-pn]').forEach(i=>{pending.items[+i.dataset.pn].name=i.value});pending.items.forEach(it=>S.day.food.push({...it,meal}));pending=null;save('day');render();break}
@@ -546,6 +589,10 @@ document.addEventListener('click',e=>{
       if(bf>3&&bf<70)e.bf=bf;if(smm>5)e.smm=smm;if(bm>500)e.bmrInbody=bm;
       S.weights=S.weights.filter(x=>x.d!==e.d);S.weights.push(e);S.weights.sort((a,b)=>a.d<b.d?-1:1);save('weights');render();break}
     case 'psave':{const p=S.profile;p.height=+$('#ph').value||p.height;p.age=+$('#pa').value||p.age;p.goal=+$('#pg').value||p.goal;p.act=+$('#pact').value;p.proteinOverride=+$('#pp').value||0;p.sugar=+$('#psug').value||25;save('profile');render();break}
+    case 'sndtog':soundOn=!soundOn;LS.set('sound',soundOn);t.textContent=soundOn?'🔊 Bunyi on':'🔇 Bunyi off';if(soundOn){unlockAudio();say('Bunyi dihidupkan')}else{try{speechSynthesis.cancel()}catch(e){}}break;
+    case 'gstop':closeGuide();break;
+    case 'gpause':gd.paused=!gd.paused;t.textContent=gd.paused?'▶ Sambung':'⏸ Rehat';break;
+    case 'gskip':nextGuide();break;
     case 'camlive':startSource('live');break;
     case 'rplus':addRep(1);break;
     case 'rminus':addRep(-1);break;
